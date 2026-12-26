@@ -206,7 +206,7 @@ def create_server(kb_root, cli_dir, source_root, zg=None, model_cache=None):
         except OSError:
             return error("KB_UNAVAILABLE")
 
-    return Server("langhuan", version="0.3.0",
+    return Server("langhuan", version="0.4.0",
                   on_list_tools=list_tools, on_call_tool=call_tool)
 
 

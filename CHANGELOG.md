@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here.
 
+## [0.4.0] - 2026-12-26
+
+### Added
+
+- Use-case and FAQ documentation for external readers.
+- GitHub bug report / feature request issue templates and pull request checklist.
+
 ## [0.3.0] - 2026-12-26
 
 ### Added

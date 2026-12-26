@@ -165,6 +165,8 @@ docs/             architecture, migration notes, MCP client examples
 - `docs/UNINSTALL.md` covers package, MCP client, LaunchAgent, and data cleanup.
 - `docs/ICLOUD-QUICKSTART.md` is the iCloud-first walkthrough.
 - `docs/RECALL.md` explains search modes, result ranking, locators, and evaluation.
+- `docs/USE-CASES.md` covers content recall, evidence Q&A, sharing, and non-goals.
+- `docs/FAQ.md` answers privacy, iCloud, zvec, and verification questions.
 - `docs/BENCHMARK.md` describes the local synthetic retrieval baseline.
 - `docs/ICLOUD-ACCEPTANCE.md` records the read-only iCloud acceptance baseline.
 - `docs/RELEASE-CHECKLIST.md` is the pre-release verification checklist.

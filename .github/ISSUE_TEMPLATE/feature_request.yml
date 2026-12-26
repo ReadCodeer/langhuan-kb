@@ -1,0 +1,32 @@
+name: Feature request
+description: Suggest a focused improvement for macOS/iCloud knowledge retrieval
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        langhuan-kb is intentionally macOS/iCloud-focused. Please explain how a request fits that scope.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to do, and what is missing?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: checkboxes
+    id: boundaries
+    attributes:
+      label: Scope check
+      options:
+        - label: This does not require a web UI, multi-user server, or Windows/Linux service.
+        - label: This can be tested with synthetic data.

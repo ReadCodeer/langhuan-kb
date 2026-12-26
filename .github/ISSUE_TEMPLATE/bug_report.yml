@@ -1,0 +1,48 @@
+name: Bug report
+description: Report a reproducible problem with langhuan-kb
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please do not paste private iCloud paths, business documents, credentials, or full database content.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Tag or commit SHA
+      placeholder: v0.3.0
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version
+      placeholder: macOS 26.x
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction steps
+      description: Use synthetic data where possible
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior and error code
+      description: Error codes such as STALE_CONTENT or SOURCE_FILE_NOT_DOWNLOADED are helpful
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Sanitized logs or output
+      description: Remove paths and content before pasting

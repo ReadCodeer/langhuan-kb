@@ -133,6 +133,8 @@ commit business documents, PDFs/DOCX, `raw_*`, `fts_index.db`, `.zvec-grep/`,
 - [docs/OPERATIONS.en.md](docs/OPERATIONS.en.md) — first run, scheduling, health, recovery
 - [docs/ICLOUD-QUICKSTART.md](docs/ICLOUD-QUICKSTART.md) — iCloud-first walkthrough
 - [docs/RECALL.md](docs/RECALL.md) — search modes, ranking, locators, evaluation
+- [docs/USE-CASES.md](docs/USE-CASES.md) — concrete use cases and non-goals
+- [docs/FAQ.md](docs/FAQ.md) — common privacy/iCloud/zvec questions
 - [docs/BENCHMARK.md](docs/BENCHMARK.md) — local synthetic retrieval baseline
 - [docs/ICLOUD-ACCEPTANCE.md](docs/ICLOUD-ACCEPTANCE.md) — read-only iCloud acceptance record
 - [docs/RELEASE-CHECKLIST.md](docs/RELEASE-CHECKLIST.md) — pre-release verification
