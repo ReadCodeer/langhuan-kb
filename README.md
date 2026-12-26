@@ -165,6 +165,7 @@ docs/             architecture, migration notes, MCP client examples
 - `docs/UNINSTALL.md` covers package, MCP client, LaunchAgent, and data cleanup.
 - `docs/ICLOUD-QUICKSTART.md` is the iCloud-first walkthrough.
 - `docs/RECALL.md` explains search modes, result ranking, locators, and evaluation.
+- `docs/RELEASE-CHECKLIST.md` is the pre-release verification checklist.
 - `docs/ARCHITECTURE.md` documents the data boundary and component map.
 
 ## Tests

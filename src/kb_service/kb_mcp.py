@@ -206,7 +206,7 @@ def create_server(kb_root, cli_dir, source_root, zg=None, model_cache=None):
         except OSError:
             return error("KB_UNAVAILABLE")
 
-    return Server("langhuan", version="0.1.0",
+    return Server("langhuan", version="0.1.1",
                   on_list_tools=list_tools, on_call_tool=call_tool)
 
 
@@ -231,7 +231,7 @@ def build_parser():
 def main():
     config = build_parser().parse_args()
     for key in ("kb_root", "cli_dir", "source_root"):
-        value = getattr(config, key).resolve(strict=True)
+        value = Path(os.path.abspath(os.path.expanduser(str(getattr(config, key)))))
         if not value.is_dir():
             parser.error(f"{key} must point to a directory")
         setattr(config, key, value)

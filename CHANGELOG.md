@@ -2,6 +2,20 @@
 
 All notable changes to this project are documented here.
 
+## [0.1.1] - 2026-12-26
+
+### Fixed
+
+- Preserve lexical `KB_ROOT`/`KB_SOURCE` paths in `kb_mcp.py` so symlinked
+  temporary or user paths do not cause `DOCUMENT_NOT_PUBLISHED` manifest misses.
+
+### Tests and documentation
+
+- MCP stdio integration now covers both `kb_search` and `kb_fetch`.
+- Added `scripts/test-install-service.sh` and CI coverage for the macOS
+  LaunchAgent installer.
+- Added `docs/RELEASE-CHECKLIST.md`.
+
 ## [0.1.0] - 2026-12-26
 
 ### Added

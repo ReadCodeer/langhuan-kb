@@ -44,6 +44,13 @@ class McpStdioTest(unittest.IsolatedAsyncioTestCase):
                     self.assertGreaterEqual(data.get("count", 0), 1)
                     self.assertEqual(data["results"][0]["key"], "raw_text/a.txt.txt")
 
+                    fetched = await session.call_tool(
+                        "kb_fetch", {"path": "raw_text/a.txt.txt", "line_start": 1})
+                    self.assertFalse(fetched.is_error, fetched.content)
+                    fetched_data = fetched.structured_content or {}
+                    self.assertTrue(fetched_data.get("locator_verified"))
+                    self.assertIn("纾困贷", fetched_data.get("snippet", ""))
+
 
 if __name__ == "__main__":
     unittest.main()
