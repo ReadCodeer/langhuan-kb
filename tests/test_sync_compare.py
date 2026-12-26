@@ -1,4 +1,5 @@
 import hashlib
+import json
 import os
 from pathlib import Path
 import sys
@@ -52,6 +53,37 @@ class SyncCompareTest(unittest.TestCase):
                 sync.ICLOUD = old_cloud
             self.assertEqual(versions, {})
             self.assertIn("SOURCE_FILE_NOT_DOWNLOADED", errors)
+
+    def test_source_policy_excludes_configured_directory(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td) / "kb"
+            source = Path(td) / "source"
+            root.mkdir()
+            (source / "keep").mkdir(parents=True)
+            (source / "skip").mkdir()
+            (source / "keep" / "a.txt").write_text("keep", encoding="utf-8")
+            (source / "skip" / "b.txt").write_text("skip", encoding="utf-8")
+            (root / ".source_policy.json").write_text(
+                json.dumps({"exclude_dirs": ["skip"]}), encoding="utf-8")
+            old_cloud, old_kb = sync.ICLOUD, sync.KB
+            try:
+                sync.ICLOUD, sync.KB = source, root
+                versions, errors = sync.scan()
+            finally:
+                sync.ICLOUD, sync.KB = old_cloud, old_kb
+            self.assertEqual(list(versions), ["keep/a.txt"])
+            self.assertEqual(errors, [])
+
+    def test_missing_source_root_reports_unavailable(self):
+        with tempfile.TemporaryDirectory() as td:
+            old_cloud = sync.ICLOUD
+            try:
+                sync.ICLOUD = Path(td) / "missing"
+                versions, errors = sync.scan()
+            finally:
+                sync.ICLOUD = old_cloud
+            self.assertEqual(versions, {})
+            self.assertIn("ICLOUD_ROOT_UNAVAILABLE", errors)
 
     def test_restored_tombstone_is_marked_restored(self):
         old = {"files": {"x.md": 1.0}, "parse_status": {},

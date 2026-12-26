@@ -134,6 +134,7 @@ commit business documents, PDFs/DOCX, `raw_*`, `fts_index.db`, `.zvec-grep/`,
 - [docs/ICLOUD-QUICKSTART.md](docs/ICLOUD-QUICKSTART.md) — iCloud-first walkthrough
 - [docs/RECALL.md](docs/RECALL.md) — search modes, ranking, locators, evaluation
 - [docs/BENCHMARK.md](docs/BENCHMARK.md) — local synthetic retrieval baseline
+- [docs/ICLOUD-ACCEPTANCE.md](docs/ICLOUD-ACCEPTANCE.md) — read-only iCloud acceptance record
 - [docs/RELEASE-CHECKLIST.md](docs/RELEASE-CHECKLIST.md) — pre-release verification
 - [docs/MCP-CLIENTS.md](docs/MCP-CLIENTS.md) — client examples and tool errors
 - [docs/UNINSTALL.en.md](docs/UNINSTALL.en.md) — package, client, service, data cleanup

@@ -166,6 +166,7 @@ docs/             architecture, migration notes, MCP client examples
 - `docs/ICLOUD-QUICKSTART.md` is the iCloud-first walkthrough.
 - `docs/RECALL.md` explains search modes, result ranking, locators, and evaluation.
 - `docs/BENCHMARK.md` describes the local synthetic retrieval baseline.
+- `docs/ICLOUD-ACCEPTANCE.md` records the read-only iCloud acceptance baseline.
 - `docs/RELEASE-CHECKLIST.md` is the pre-release verification checklist.
 - `docs/ARCHITECTURE.md` documents the data boundary and component map.
 

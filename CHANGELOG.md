@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented here.
 
+## [0.3.0] - 2026-12-26
+
+### Added
+
+- `scripts/migrate-kb-root.py` for preview/apply migration of absolute paths in
+  `fts_index.db`, with an automatic backup.
+- Read-only iCloud acceptance record (`docs/ICLOUD-ACCEPTANCE.md`).
+- Source-policy exclusion, missing-source, and `.icloud` placeholder regression
+  coverage.
+
 ## [0.2.0] - 2026-12-26
 
 ### Added

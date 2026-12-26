@@ -31,7 +31,21 @@ SET file_path = replace(file_path,
 WHERE file_path LIKE '/Users/you/.hermes/knowledge_base/%';
 ```
 
-然后在目标根上运行：
+## 数据根迁移
+
+冷拷贝后可以用脚本预览/应用绝对路径迁移：
+
+```bash
+PYTHONPATH=src/kb_service .venv/bin/python scripts/migrate-kb-root.py \
+  --db "$HOME/knowledge/fts_index.db" \
+  --old-root "/old/data/root" \
+  --new-root "$HOME/knowledge"
+```
+
+默认只预览；加 `--apply` 才写入，并自动生成 `.bak_migrate_root`。脚本只更新
+`kb_source_manifest.document_path` 和 `documents.file_path`。
+
+然后运行：
 
 ```bash
 KB_ROOT="$HOME/knowledge" \
