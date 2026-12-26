@@ -2,6 +2,19 @@
 
 All notable changes to this project are documented here.
 
+## [0.1.2] - 2026-12-26
+
+### Fixed
+
+- `kb_fetch` now verifies normal text/markdown against the same
+  source/raw/indexed hash chain as PDF/DOCX. A changed source, changed raw
+  copy, or stale generation now fails closed instead of returning unverified
+  content.
+
+### Tests
+
+- Added tampered-raw-content coverage for text fetches.
+
 ## [0.1.1] - 2026-12-26
 
 ### Fixed
