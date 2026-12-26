@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>ai.langhuan.kb.zvec</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/you/Projects/personal-github/langhuan-kb/.venv/bin/python</string>
+    <string>/Users/you/Projects/personal-github/langhuan-kb/src/kb_service/zvec_supervisor.py</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>/Users/you/Projects/personal-github/langhuan-kb/src/kb_service</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>KB_ROOT</key>
+    <string>/Users/you/knowledge</string>
+    <key>KB_ZG_BINARY</key>
+    <string>/opt/homebrew/bin/zg</string>
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+  </dict>
+  <key>KeepAlive</key>
+  <true/>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>ThrottleInterval</key>
+  <integer>30</integer>
+  <key>ProcessType</key>
+  <string>Background</string>
+  <key>StandardOutPath</key>
+  <string>/Users/you/knowledge/logs/launchd-kb-zvec.out.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/you/knowledge/logs/launchd-kb-zvec.err.log</string>
+</dict>
+</plist>

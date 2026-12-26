@@ -1,0 +1,12 @@
+[
+  {
+    "id": "mini-loan",
+    "query": "纾困贷",
+    "expect": ["loan.txt"]
+  },
+  {
+    "id": "mini-interest",
+    "query": "计息",
+    "expect": ["interest.txt"]
+  }
+]

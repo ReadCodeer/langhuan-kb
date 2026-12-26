@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>ai.langhuan.kb</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>/Users/you/Projects/personal-github/langhuan-kb/scripts/kb_nightly.sh</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>/Users/you/Projects/personal-github/langhuan-kb/src/kb_service</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>KB_ROOT</key>
+    <string>/Users/you/knowledge</string>
+    <key>KB_SOURCE</key>
+    <string>/Users/you/knowledge-source</string>
+    <key>KB_ZG_BINARY</key>
+    <string>/opt/homebrew/bin/zg</string>
+    <key>KB_PYTHON</key>
+    <string>/Users/you/Projects/personal-github/langhuan-kb/.venv/bin/python</string>
+    <key>KB_SERVICE_DIR</key>
+    <string>/Users/you/Projects/personal-github/langhuan-kb/src/kb_service</string>
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+  </dict>
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key>
+    <integer>3</integer>
+    <key>Minute</key>
+    <integer>0</integer>
+  </dict>
+  <key>RunAtLoad</key>
+  <false/>
+  <key>ProcessType</key>
+  <string>Background</string>
+  <key>StandardOutPath</key>
+  <string>/Users/you/knowledge/logs/launchd-kb.out.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/you/knowledge/logs/launchd-kb.err.log</string>
+</dict>
+</plist>

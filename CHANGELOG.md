@@ -1,0 +1,35 @@
+# Changelog
+
+All notable changes to this project are documented here.
+
+## [0.1.0] - 2026-12-26
+
+### Added
+
+- Local-first FTS5 knowledge service with single-writer `sync.py`.
+- Read-only MCP server exposing `kb_search` and `kb_fetch`.
+- Visibility, tombstone, manifest, hash, and locator verification on reads.
+- PDF/DOCX evidence locators using `pypdf` and `python-docx`.
+- Optional `zvec-grep` semantic/hybrid search and supervisor.
+- FTS-only mode works without `zg`; maintenance, health checks, and default
+  search mode adapt to the installed capabilities.
+- `kb_eval.py` accepts `--eval-file`; a synthetic eval example is provided at
+  `examples/mini_kb/eval_queries.json`.
+- Hermetic synthetic test suite and GitHub Actions CI.
+- Synthetic demo (`scripts/demo.sh`), MCP client examples, and operations docs.
+- `langhuan-mcp` defaults `--cli-dir` to the installed package and `KB_ROOT`/`KB_SOURCE` to environment defaults; standard `pip` and `uv` install paths documented.
+- `sync.py --init` creates a fresh `KB_ROOT` and initial FTS generation; source policy and `.icloud` placeholder guards make first-run sync safer on other machines.
+- Optional data-root `.classification.json` replaces the bundled classification-directory list used by FTS and poison scans.
+- Exact grep results include match counts/term coverage and rank equal-type matches by frequency; optional domain/stability filters added; recall and iCloud quickstart docs added.
+- MCP stdio integration test covers initialize, list_tools, and kb_search; English operations/uninstall docs and shell syntax CI added.
+- Uninstall guide covers package, MCP client, LaunchAgents, data, and optional zvec cleanup.
+- Opt-in `scripts/install-service.sh` and `scripts/uninstall-service.sh` support macOS LaunchAgent scheduling.
+- English README added for non-Chinese readers.
+- MIT license.
+
+### Migration notes
+
+- `KB_ROOT` / `KB_SOURCE` are the canonical environment names.
+- `HERMES_KB_ROOT` / `HERMES_KB_SOURCE` remain a temporary compatibility
+  fallback for existing deployments.
+- Data and indexes are never stored in this repository.
