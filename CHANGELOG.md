@@ -2,6 +2,20 @@
 
 All notable changes to this project are documented here.
 
+## [0.2.0] - 2026-12-26
+
+### Added
+
+- Exact search metadata filters (`domain`, `stability`) and match-count fields.
+- Synthetic retrieval benchmark (`scripts/bench_search.py`) and benchmark note.
+- Real filter/ranking regression tests for exact search.
+
+### Measured baseline
+
+On the maintainer machine, 1000 synthetic documents produced an exact-search
+p50 around 2.46 seconds and line-fetch p50 around 47 ms; this is a local
+baseline, not a general performance claim.
+
 ## [0.1.2] - 2026-12-26
 
 ### Fixed
