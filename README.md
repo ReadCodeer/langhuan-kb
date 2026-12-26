@@ -168,6 +168,8 @@ docs/             architecture, migration notes, MCP client examples
 - `docs/USE-CASES.md` covers content recall, evidence Q&A, sharing, and non-goals.
 - `docs/FAQ.md` answers privacy, iCloud, zvec, and verification questions.
 - `docs/BENCHMARK.md` describes the local synthetic retrieval baseline.
+- `docs/V1-READINESS.md` records the observation-period gates and metrics.
+- `docs/EVALUATION.md` defines the real retrieval evaluation protocol.
 - `docs/ICLOUD-ACCEPTANCE.md` records the read-only iCloud acceptance baseline.
 - `docs/RELEASE-CHECKLIST.md` is the pre-release verification checklist.
 - `docs/ARCHITECTURE.md` documents the data boundary and component map.

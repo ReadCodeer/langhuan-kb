@@ -1,0 +1,51 @@
+# v1.0 readiness
+
+This document records observation-period gates for `langhuan-kb`. It is not a
+promise of a release date.
+
+## Current status (v0.4.x)
+
+| Gate | Current state | Evidence |
+|---|---|---|
+| Core sync, search, fetch, migration, recovery | Partial | 44 tests; clean-clone CI; migration helper; no long-running external field data |
+| Real external user validation | 0/3 | No non-author trial feedback recorded yet |
+| Retrieval quality | Not yet | Synthetic eval only; no representative 100+ query real-document set |
+| Performance | Not yet | 1000 synthetic docs exact p50 ~2.46 s; 10000-doc exact run exceeded 120 s in the first measurement |
+| Data safety and recovery | Partial | Hash checks, stale rejection, tombstones, `.icloud` placeholder tests; no documented multi-week iCloud soak |
+| Release documentation | Mostly complete | Install/upgrade/uninstall/migration/FAQ/use-case docs and release checklist |
+
+## Observation metrics
+
+Record per trial or per run:
+
+- first-install success / failure point;
+- first `sync.py --init` success / failure point;
+- MCP `kb_search` and `kb_fetch` success rate;
+- retrieval Hit@1 / Hit@3 / Hit@5 / MRR on a real query set;
+- `kb_fetch` failure count and reason, separating normal `STALE_CONTENT`
+  rejection from real system failure;
+- exact/hybrid search latency at 1k and 10k documents;
+- sync duration, scan errors, pending/confirmed deletes, and recovery outcomes.
+
+## Suggested v1.0 gates
+
+1. **Core stability**: no known high-priority bug in sync, search, fetch,
+   migration, or recovery.
+2. **External validation**: at least three non-author users complete an
+   independent trial.
+3. **Retrieval quality**: publish a representative real query set with
+   Hit@5 and MRR.
+4. **Performance**: publish measured 1k/10k results and the test environment;
+   performance targets are `1k exact p95 < 1s` and `10k exact p95 < 2s` as
+   engineering goals, not current claims.
+5. **Data safety**: cover source mutation, index corruption, deletion,
+   iCloud placeholders, and restore/recovery scenarios.
+6. **Release docs**: install, upgrade, rollback, backup, restore, and known
+   limitations are documented.
+
+## Stop rule
+
+During v0.5–v0.9, do not add broad platform features. Fix observed failures,
+improve documentation, and collect evidence. A feature request that expands the
+surface beyond macOS/iCloud evidence retrieval needs a documented reason and a
+separate decision.

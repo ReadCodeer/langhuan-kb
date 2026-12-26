@@ -38,6 +38,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--docs", type=int, default=1000)
     ap.add_argument("--rounds", type=int, default=10)
+    ap.add_argument("--timeout", type=float, default=120)
     args = ap.parse_args()
     if args.docs < 1 or args.rounds < 1:
         ap.error("--docs and --rounds must be positive")
@@ -55,33 +56,46 @@ def main():
         init_ms, _ = run([sys.executable, str(SYNC), "--init"], env, timeout=300)
         queries = ["纾困贷", "审批流程", "计息"]
         search_ms = []
+        search_timeouts = 0
         for i in range(args.rounds):
-            elapsed, _ = run(
-                [sys.executable, str(SEARCH), "--query", queries[i % len(queries)],
-                 "--mode", "exact", "--scope", "main", "--limit", "5", "--json"], env)
+            try:
+                elapsed, _ = run(
+                    [sys.executable, str(SEARCH), "--query", queries[i % len(queries)],
+                     "--mode", "exact", "--scope", "main", "--limit", "5", "--json"],
+                    env, timeout=args.timeout)
+            except subprocess.TimeoutExpired:
+                search_timeouts += 1
+                continue
             search_ms.append(elapsed)
         fetch_ms = []
+        fetch_timeouts = 0
         raw = "raw_text/doc_00000.md.txt"
         for _ in range(args.rounds):
-            elapsed, _ = run(
-                [sys.executable, str(FETCH), "--path", raw, "--line-start", "1",
-                 "--line-end", "2", "--json"], env)
+            try:
+                elapsed, _ = run(
+                    [sys.executable, str(FETCH), "--path", raw, "--line-start", "1",
+                     "--line-end", "2", "--json"], env, timeout=args.timeout)
+            except subprocess.TimeoutExpired:
+                fetch_timeouts += 1
+                continue
             fetch_ms.append(elapsed)
         result = {
             "docs": args.docs,
             "rounds": args.rounds,
             "init_ms": round(init_ms, 2),
             "search_exact_ms": {
-                "min": round(min(search_ms), 2),
+                "min": round(min(search_ms), 2) if search_ms else None,
                 "p50": percentile(search_ms, 0.5),
                 "p95": percentile(search_ms, 0.95),
-                "max": round(max(search_ms), 2),
+                "max": round(max(search_ms), 2) if search_ms else None,
+                "timeouts": search_timeouts,
             },
             "fetch_line_ms": {
-                "min": round(min(fetch_ms), 2),
+                "min": round(min(fetch_ms), 2) if fetch_ms else None,
                 "p50": percentile(fetch_ms, 0.5),
                 "p95": percentile(fetch_ms, 0.95),
-                "max": round(max(fetch_ms), 2),
+                "max": round(max(fetch_ms), 2) if fetch_ms else None,
+                "timeouts": fetch_timeouts,
             },
         }
         print(json.dumps(result, ensure_ascii=False, indent=2))

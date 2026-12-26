@@ -136,6 +136,8 @@ commit business documents, PDFs/DOCX, `raw_*`, `fts_index.db`, `.zvec-grep/`,
 - [docs/USE-CASES.md](docs/USE-CASES.md) — concrete use cases and non-goals
 - [docs/FAQ.md](docs/FAQ.md) — common privacy/iCloud/zvec questions
 - [docs/BENCHMARK.md](docs/BENCHMARK.md) — local synthetic retrieval baseline
+- [docs/V1-READINESS.md](docs/V1-READINESS.md) — observation-period gates and metrics
+- [docs/EVALUATION.md](docs/EVALUATION.md) — real retrieval evaluation protocol
 - [docs/ICLOUD-ACCEPTANCE.md](docs/ICLOUD-ACCEPTANCE.md) — read-only iCloud acceptance record
 - [docs/RELEASE-CHECKLIST.md](docs/RELEASE-CHECKLIST.md) — pre-release verification
 - [docs/MCP-CLIENTS.md](docs/MCP-CLIENTS.md) — client examples and tool errors

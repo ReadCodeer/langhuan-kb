@@ -39,3 +39,15 @@ fetch_line_ms:   p50=47.51   p95=49.53
 
 This is a regression reference, not a claim about arbitrary corpora or
 machines. Re-run the script when changing indexing or query code.
+
+A 10,000-document run on the same machine (one round, `--timeout 30`) produced:
+
+```text
+init_ms=11198.73
+search_exact_ms: timeouts=1 (no result within 30 s)
+fetch_line_ms: p50=127.87
+```
+
+The current implementation is therefore not yet at the suggested 10k search
+target; this is recorded as an observation-period issue rather than hidden by
+a benchmark timeout.

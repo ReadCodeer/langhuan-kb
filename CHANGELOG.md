@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented here.
 
+## [0.5.0] - 2026-12-26
+
+### Observation baseline
+
+- Added `docs/V1-READINESS.md` and `docs/EVALUATION.md`.
+- Benchmark now records search/fetch timeouts instead of aborting.
+- Recorded 10,000-document exact-search timeout on the maintainer machine; no
+  performance target is claimed until optimization is measured and justified.
+- No new product features added; entering v0.5 observation period.
+
 ## [0.4.0] - 2026-12-26
 
 ### Added
