@@ -25,6 +25,9 @@ class QueryJsonTest(unittest.TestCase):
             "纾困贷 纾困贷 纾困贷", encoding="utf-8")
         (cls.root / "raw_text" / "denied.txt").write_text(
             "纾困贷 不应返回", encoding="utf-8")
+        (cls.root / "logs").mkdir()
+        (cls.root / "logs" / "eval_special.md").write_text(
+            "纾困贷 评测日志不应进入知识检索", encoding="utf-8")
         (cls.root / "kb_corpus" / "corpus.txt").write_text("对话 示例", encoding="utf-8")
         (cls.root / ".kb_denylist.json").write_text(
             json.dumps({"version": 1, "paths": ["raw_text/denied.txt"]}), encoding="utf-8")
@@ -82,6 +85,11 @@ class QueryJsonTest(unittest.TestCase):
         data = self.run_json("--grep", "纾困贷", "--scope", "main")
         names = [row["filename"] for row in data["results"]]
         self.assertNotIn("denied.txt", names)
+
+    def test_logs_directory_is_not_searched(self):
+        data = self.run_json("--grep", "纾困贷", "--scope", "main")
+        names = [row["filename"] for row in data["results"]]
+        self.assertNotIn("eval_special.md", names)
 
 
 if __name__ == "__main__":

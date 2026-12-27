@@ -116,17 +116,33 @@ def _source_result(path, source_type, line=0, snippet="", mode="grep",
     }
 
 
+try:
+    from . import kb_policy
+except ImportError:
+    try:
+        import kb_policy
+    except Exception:
+        kb_policy = None
+
+
 def _main_dirs():
     dirs = [
         ("text", os.path.join(KB_DIR, "raw_text")),
         ("pdf", os.path.join(KB_DIR, "raw_pdf")),
         ("word", os.path.join(KB_DIR, "raw_word")),
     ]
+    allowed = None
+    if kb_policy is not None:
+        try:
+            allowed = kb_policy.classification_dirs(KB_DIR)
+        except Exception:
+            allowed = None
     for d in sorted(os.listdir(KB_DIR)):
         full = os.path.join(KB_DIR, d)
         if (os.path.isdir(full)
                 and d not in ("raw_text", "raw_pdf", "raw_word", "references", "kb_corpus")
-                and not d.startswith(".")):
+                and not d.startswith(".")
+                and (allowed is None or d in allowed)):
             dirs.append((f"classified:{d}", full))
     return dirs
 
