@@ -113,14 +113,14 @@ For zvec-capable installations, optional variables are `KB_ZVEC_EMBEDDING`,
 
 ### Exact search backend
 
-The default exact backend remains the compatibility grep path. New indexes
-also include an optional FTS5 trigram table for single-token queries of at
-least three characters:
+The default exact backend is `auto`: use the optional FTS5 trigram table when
+available, otherwise fall back to compatibility grep. New indexes include the
+trigram table for single-token queries of at least three characters:
 
 ```bash
-KB_EXACT_BACKEND=trigram   # use trigram when the table exists
-KB_EXACT_BACKEND=auto      # use trigram when available, otherwise grep
-KB_EXACT_BACKEND=grep      # default compatibility path
+KB_EXACT_BACKEND=auto      # default: trigram when available, otherwise grep
+KB_EXACT_BACKEND=trigram   # require trigram when eligible
+KB_EXACT_BACKEND=grep      # force compatibility path
 ```
 
 Queries shorter than three characters, queries containing whitespace or `|`,

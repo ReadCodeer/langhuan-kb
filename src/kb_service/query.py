@@ -370,7 +370,7 @@ def _file_name_search(query, limit=15, source=None, scope="all"):
 
 def _search(query, limit=15, source=None, scope="all", force_grep=False, force_fts=False):
     if force_grep or _has_chinese(query):
-        backend = os.environ.get("KB_EXACT_BACKEND", "grep")
+        backend = os.environ.get("KB_EXACT_BACKEND", "auto")
         if backend in ("trigram", "auto"):
             rows = _trigram_search(query, limit, source, scope)
             if rows is not None:
