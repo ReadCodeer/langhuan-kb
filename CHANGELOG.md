@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here.
 
+## [0.5.4] - 2026-12-26
+
+### Added
+
+- Optional zvec generation stamp and fail-closed stale-state handling.
+- Diagnostic redaction helper and sharing guidance.
+- Regression tests for stale zvec state and redaction.
+
 ## [0.5.3] - 2026-12-26
 
 ### Tests

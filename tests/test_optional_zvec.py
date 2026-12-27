@@ -49,6 +49,26 @@ class OptionalZvecTest(unittest.TestCase):
             self.assertNotEqual(p.returncode, 0)
             self.assertIn("KB_UNAVAILABLE", p.stderr + p.stdout)
 
+    def test_stale_zvec_state_fails_closed(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td) / "kb"
+            source = Path(td) / "source"
+            source.mkdir()
+            (source / "a.txt").write_text("纾困贷 状态测试\n", encoding="utf-8")
+            env = {**os.environ, "KB_ROOT": str(root), "KB_SOURCE": str(source)}
+            p = subprocess.run([sys.executable, str(SYNC), "--init"], env=env,
+                               capture_output=True, text=True, timeout=120)
+            self.assertEqual(p.returncode, 0, p.stderr or p.stdout)
+            (root / ".zvec_state.json").write_text(
+                json.dumps({"generation_id": "old-generation"}), encoding="utf-8")
+            search = {**env, "KB_ZG_BINARY": "/nonexistent/zg",
+                      "PYTHONPATH": str(KB)}
+            p = subprocess.run([sys.executable, str(SEARCH), "--query", "纾困贷",
+                                "--mode", "hybrid", "--json"],
+                               env=search, capture_output=True, text=True, timeout=120)
+            self.assertNotEqual(p.returncode, 0)
+            self.assertIn("ZVEC_STALE", p.stderr + p.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

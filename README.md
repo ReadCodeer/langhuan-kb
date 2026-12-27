@@ -171,6 +171,7 @@ docs/             architecture, migration notes, MCP client examples
 - `docs/V1-READINESS.md` records the observation-period gates and metrics.
 - `docs/EVALUATION.md` defines the real retrieval evaluation protocol.
 - `docs/FAULT-INJECTION-MATRIX.md` tracks concurrency, crash, corruption, iCloud, and restore tests.
+- `docs/DIAGNOSTICS.md` explains diagnostic redaction before sharing logs.
 - `docs/ICLOUD-ACCEPTANCE.md` records the read-only iCloud acceptance baseline.
 - `docs/RELEASE-CHECKLIST.md` is the pre-release verification checklist.
 - `docs/ARCHITECTURE.md` documents the data boundary and component map.

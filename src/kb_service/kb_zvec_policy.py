@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import time
 
 try:
     from . import kb_transaction as tx
@@ -44,6 +45,7 @@ CORPUS_GLOBS = ("*.md", "!*.json")
 ZG = os.environ.get("KB_ZG_BINARY", "/opt/homebrew/bin/zg")
 EMBEDDING = os.environ.get("KB_ZVEC_EMBEDDING", "local/qwen3-embedding-0.6b")
 EMBEDDING_CONCURRENCY = os.environ.get("KB_ZVEC_EMBEDDING_CONCURRENCY", "1")
+Z_STATE = ".zvec_state.json"
 COMMON = ("--embedding", EMBEDDING,
           "--model-cache", os.environ.get("KB_MODEL_CACHE", str(Path.home() / ".zvec-grep/models")),
           "--embedding-concurrency", EMBEDDING_CONCURRENCY)
@@ -190,6 +192,12 @@ def main():
             else:
                 print("kb_corpus: 未发现 .zvec-grep，跳过（未初始化）")
             print(f"main_rc={main_rc} kb_rc={kb_rc}")
+            if main_rc == 0 and kb_rc == 0:
+                tx.write_json(root / Z_STATE, {
+                    "generation_id": policy["generation_id"],
+                    "policy_version": policy["policy_version"],
+                    "updated_at": time.time(),
+                })
             return int(bool(main_rc or kb_rc))
     except (OSError, ValueError, TypeError, KeyError, RuntimeError) as exc:
         print(f"ZVEC_POLICY_UNAVAILABLE: {type(exc).__name__}", file=sys.stderr)

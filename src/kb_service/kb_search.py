@@ -119,6 +119,16 @@ def _parse_zg(output):
 
 
 def _semantic(query, scope, limit):
+    if kb_visibility is None:
+        return [], "KB_UNAVAILABLE: ZVEC_STATE_UNAVAILABLE"
+    try:
+        state = kb_visibility.read_state()
+        with open(os.path.join(KB, ".zvec_state.json"), encoding="utf-8") as stream:
+            zstate = json.load(stream)
+    except Exception:
+        return [], "KB_UNAVAILABLE: ZVEC_STATE_MISSING"
+    if zstate.get("generation_id") != state.get("fts_generation"):
+        return [], "KB_UNAVAILABLE: ZVEC_STALE"
     roots = []
     if scope in ("main", "all"):
         roots.append((KB, "main"))

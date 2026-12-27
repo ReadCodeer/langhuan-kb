@@ -1,6 +1,6 @@
 [project]
 name = "langhuan-kb"
-version = "0.5.3"
+version = "0.5.4"
 description = "Langhuan KB — a local-first knowledge service for agents"
 readme = "README.md"
 license = {text = "MIT"}
