@@ -2,6 +2,19 @@
 
 All notable changes to this project are documented here.
 
+## [0.5.8] - 2026-12-27
+
+### Fixed
+
+- Invalidate the zvec state stamp before maintenance; semantic queries reject
+  rebuilding, stale generation, stale policy version, and unavailable policy.
+- Make classification-policy failures fail closed instead of widening exact
+  search.
+- Enforce one-to-one expected-document matching for multi-document eval and
+  include multi-document completeness in `--strict`.
+- Add regression tests for policy failure, zvec state failure, and eval
+  matching.
+
 ## [0.5.7] - 2026-12-27
 
 ### Evaluation

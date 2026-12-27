@@ -128,6 +128,11 @@ and old indexes without the trigram table fall back to grep. The exact backend
 does not affect `kb_fetch` evidence verification or the single-writer sync
 transaction.
 
+The optional zvec maintenance script invalidates `.zvec_state.json` before
+rebuilding and only writes `status=ready` after both main and corpus runs
+succeed. Semantic queries fail closed on `rebuilding`, stale generation, stale
+policy version, or missing state; exact search remains available.
+
 `zvec_supervisor.py` owns `zg server run --listen 127.0.0.1:7999` as a child
 process, probes `/healthz` every 30 seconds, and probes the MCP endpoint every
 two hours. It restarts only its own child; no external process manager is

@@ -173,6 +173,18 @@ def main():
     try:
         # The exclusive lock prevents also running two maintenance jobs at once.
         with tx.locked(root, write=not args.check):
+            if not args.check:
+                # Invalidate a prior ready stamp before any policy/index work.
+                # If policy parsing, either child, or this process fails, queries
+                # must not accept the previous stamp as a successful maintenance.
+                try:
+                    (root / Z_STATE).unlink()
+                except FileNotFoundError:
+                    pass
+                tx.write_json(root / Z_STATE, {
+                    "status": "rebuilding",
+                    "updated_at": time.time(),
+                })
             policy = get_policy(root)
             corpus = root / "kb_corpus"
             if corpus.is_symlink() or (corpus / ".zvec-grep").is_symlink():
@@ -185,6 +197,12 @@ def main():
             _rotate_daemon_log()
             print("policy_version=" + policy["policy_version"])
             print("generation_id=" + policy["generation_id"])
+            tx.write_json(root / Z_STATE, {
+                "status": "rebuilding",
+                "generation_id": policy["generation_id"],
+                "policy_version": policy["policy_version"],
+                "updated_at": time.time(),
+            })
             main_rc = _run(root, "main", (*MAIN_GLOBS, *policy["main_extra_globs"], *policy["main_exclusions"]))
             kb_rc = 0
             if (corpus / ".zvec-grep").is_dir():
@@ -194,6 +212,7 @@ def main():
             print(f"main_rc={main_rc} kb_rc={kb_rc}")
             if main_rc == 0 and kb_rc == 0:
                 tx.write_json(root / Z_STATE, {
+                    "status": "ready",
                     "generation_id": policy["generation_id"],
                     "policy_version": policy["policy_version"],
                     "updated_at": time.time(),

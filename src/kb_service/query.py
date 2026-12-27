@@ -131,18 +131,18 @@ def _main_dirs():
         ("pdf", os.path.join(KB_DIR, "raw_pdf")),
         ("word", os.path.join(KB_DIR, "raw_word")),
     ]
-    allowed = None
-    if kb_policy is not None:
-        try:
-            allowed = kb_policy.classification_dirs(KB_DIR)
-        except Exception:
-            allowed = None
+    if kb_policy is None:
+        raise RuntimeError("CLASSIFICATION_POLICY_UNAVAILABLE")
+    try:
+        allowed = kb_policy.classification_dirs(KB_DIR)
+    except Exception as exc:
+        raise RuntimeError(f"CLASSIFICATION_POLICY_INVALID: {exc}") from exc
     for d in sorted(os.listdir(KB_DIR)):
         full = os.path.join(KB_DIR, d)
         if (os.path.isdir(full)
                 and d not in ("raw_text", "raw_pdf", "raw_word", "references", "kb_corpus")
                 and not d.startswith(".")
-                and (allowed is None or d in allowed)):
+                and d in allowed):
             dirs.append((f"classified:{d}", full))
     return dirs
 
@@ -494,7 +494,11 @@ def main():
         return rebuild()
     if kb_visibility is None:
         raise SystemExit("VISIBILITY_UNAVAILABLE")
-    return kb_visibility.read_guard(_read_command)(args)
+    try:
+        return kb_visibility.read_guard(_read_command)(args)
+    except RuntimeError as exc:
+        print(f"KB_UNAVAILABLE: {exc}", file=sys.stderr)
+        return 1
 
 
 def _read_command(args):

@@ -20,6 +20,25 @@ EVAL = os.path.join(KB, "tests", "eval_queries.json")
 SEARCH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "kb_search.py")
 
 
+def match_expected(expected, results):
+    """Match each expected fragment to a distinct result row (one-to-one)."""
+    matched = []
+    used_rows = set()
+    first_rank = None
+    first_name = None
+    for i, row in enumerate(results, 1):
+        hay = (row.get("filename") or "") + " " + (row.get("path") or "")
+        if first_rank is None and any(x in hay for x in expected):
+            first_rank = i
+            first_name = row.get("filename")
+        for exp in expected:
+            if exp not in matched and exp in hay and i not in used_rows:
+                matched.append(exp)
+                used_rows.add(i)
+                break
+    return first_rank, first_name, matched
+
+
 def run_one(item, mode, scope, topk):
     p = subprocess.run(
         [sys.executable, SEARCH, "--query", item["query"],
@@ -34,17 +53,8 @@ def run_one(item, mode, scope, topk):
         return {"id": item["id"], "query": item["query"], "error": "invalid_json", "rank": None}
 
     expected = item["expect"]
-    rank = None
-    hit_name = None
-    matched_expected = []
-    for i, row in enumerate(data.get("results", []), 1):
-        hay = (row.get("filename") or "") + " " + (row.get("path") or "")
-        for exp in expected:
-            if exp in hay and exp not in matched_expected:
-                matched_expected.append(exp)
-        if rank is None and any(x in hay for x in expected):
-            rank = i
-            hit_name = row.get("filename")
+    results = data.get("results", [])
+    rank, hit_name, matched_expected = match_expected(expected, results)
     return {
         "id": item["id"],
         "query": item["query"],
@@ -105,6 +115,8 @@ def main():
             status = "OK" if r.get("rank") else "MISS"
             print(f"  {status:4s} {r['id']:24s} rank={r.get('rank') or '-':>2} {r['query']}")
     if args.strict and (hit3 < n or any(r.get("error") for r in rows)):
+        return 1
+    if args.strict and multi and any(not r.get("all_expected") for r in multi):
         return 1
     return 0
 

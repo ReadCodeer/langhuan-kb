@@ -11,6 +11,7 @@ Examples:
 import argparse
 import json
 import os
+from pathlib import Path
 import re
 import subprocess
 import sys
@@ -24,6 +25,14 @@ except ImportError:
         import kb_visibility
     except Exception:
         kb_visibility = None
+
+try:
+    from . import kb_zvec_policy
+except ImportError:
+    try:
+        import kb_zvec_policy
+    except Exception:
+        kb_zvec_policy = None
 
 def _visible(path, scope="main"):
     if kb_visibility is None:
@@ -127,8 +136,18 @@ def _semantic(query, scope, limit):
             zstate = json.load(stream)
     except Exception:
         return [], "KB_UNAVAILABLE: ZVEC_STATE_MISSING"
+    if zstate.get("status") != "ready":
+        return [], "KB_UNAVAILABLE: ZVEC_REBUILDING"
     if zstate.get("generation_id") != state.get("fts_generation"):
         return [], "KB_UNAVAILABLE: ZVEC_STALE"
+    if kb_zvec_policy is None:
+        return [], "KB_UNAVAILABLE: ZVEC_POLICY_UNAVAILABLE"
+    try:
+        current_policy = kb_zvec_policy.get_policy(Path(KB))
+    except Exception:
+        return [], "KB_UNAVAILABLE: ZVEC_POLICY_UNAVAILABLE"
+    if zstate.get("policy_version") != current_policy.get("policy_version"):
+        return [], "KB_UNAVAILABLE: ZVEC_POLICY_STALE"
     roots = []
     if scope in ("main", "all"):
         roots.append((KB, "main"))

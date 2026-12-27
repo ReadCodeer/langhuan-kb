@@ -60,7 +60,8 @@ class OptionalZvecTest(unittest.TestCase):
                                capture_output=True, text=True, timeout=120)
             self.assertEqual(p.returncode, 0, p.stderr or p.stdout)
             (root / ".zvec_state.json").write_text(
-                json.dumps({"generation_id": "old-generation"}), encoding="utf-8")
+                json.dumps({"status": "ready", "generation_id": "old-generation",
+                            "policy_version": "old-policy"}), encoding="utf-8")
             search = {**env, "KB_ZG_BINARY": "/nonexistent/zg",
                       "PYTHONPATH": str(KB)}
             p = subprocess.run([sys.executable, str(SEARCH), "--query", "纾困贷",
