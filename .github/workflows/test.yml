@@ -32,6 +32,23 @@ jobs:
         run: PYTHONPATH=src/kb_service python -m unittest discover -s tests
       - name: Run synthetic demo
         run: bash scripts/demo.sh >/dev/null
+      - name: Run benchmark smoke test
+        run: |
+          python scripts/bench_search.py \
+            --docs 7 --rounds 1 --cold-rounds 1 --fetch-rounds 1 \
+            --timeout 30 --mode all --output /tmp/langhuan-bench-smoke.json
+          python - <<'PY'
+          import json
+          data = json.load(open("/tmp/langhuan-bench-smoke.json", encoding="utf-8"))
+          assert data["schema_version"] == 2
+          assert data["environment"]["document_count"] == 7
+          assert data["search"]["warm"]["all_targets_met"] is True
+          assert data["search"]["cold_start"]["all_targets_met"] is True
+          for phase in ("fresh_process", "warm"):
+              assert data["fetch"][phase]["overall"]["fetch_sample_count"] == 20
+              assert data["fetch"][phase]["overall"]["fetch_success_count"] == 20
+          print("BENCHMARK-SMOKE OK")
+          PY
       - name: Verify MCP entry point
         run: langhuan-mcp --help >/dev/null
       - name: Verify non-editable package install

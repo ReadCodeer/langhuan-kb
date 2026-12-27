@@ -67,6 +67,25 @@ class SearchFilterTest(unittest.TestCase):
         self.assertEqual(data["results"][0]["filename"], "repeat.txt.txt")
         self.assertEqual(data["results"][0]["match_count"], 3)
 
+    def test_diagnostics_are_opt_in_and_report_actual_backend(self):
+        default_data = self.search()
+        self.assertNotIn("diagnostics", default_data)
+        env = {
+            **os.environ,
+            "KB_ROOT": str(self.root),
+            "KB_SOURCE": str(self.source),
+            "PYTHONPATH": str(SERVICE),
+            "KB_EXACT_BACKEND": "auto",
+        }
+        p = subprocess.run(
+            [sys.executable, str(SEARCH), "--query", "纾困贷", "--mode", "exact",
+             "--scope", "main", "--limit", "5", "--json", "--diagnostics"],
+            env=env, capture_output=True, text=True, timeout=60,
+        )
+        self.assertEqual(p.returncode, 0, p.stderr or p.stdout)
+        data = json.loads(p.stdout)
+        self.assertEqual(data["diagnostics"]["exact_backend"], "trigram")
+
 
 if __name__ == "__main__":
     unittest.main()

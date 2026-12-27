@@ -82,15 +82,24 @@ def _normalize_path(path, scope):
     return rel
 
 
-def _exact(query, scope, limit):
+def _exact(query, scope, limit, diagnostic=None):
     p = _run([sys.executable, QUERY, "--grep", query, "--json",
               "--scope", scope, "--limit", str(limit)])
     if p.returncode != 0:
+        if diagnostic is not None:
+            diagnostic["exact_backend"] = "unknown"
         return [], p.stderr[-300:]
     try:
         data = json.loads(p.stdout)
     except json.JSONDecodeError:
+        if diagnostic is not None:
+            diagnostic["exact_backend"] = "unknown"
         return [], "invalid query.py JSON"
+    if diagnostic is not None:
+        mode = data.get("mode", "unknown")
+        diagnostic["exact_backend"] = (
+            mode if mode in {"trigram", "grep", "fts", "filename"} else "unknown"
+        )
     out = []
     for rank, row in enumerate(data.get("results", []), 1):
         rel = _normalize_path(row.get("path", ""), scope)
@@ -453,6 +462,8 @@ def main():
     ap.add_argument("--w-semantic", type=float, default=W_SEMANTIC)
     ap.add_argument("--abstain", action="store_true", help="return empty when query has no verifiable anchor")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--diagnostics", action="store_true",
+                    help="include path-free benchmark diagnostics in the JSON payload")
     args = ap.parse_args()
     if args.mode is None:
         args.mode = "hybrid" if os.access(ZG, os.X_OK) else "exact"
@@ -463,8 +474,12 @@ def main():
 
     exact, eerr = ([], None)
     semantic, serr = ([], None)
+    exact_diagnostics = {}
     if args.mode in ("exact", "hybrid"):
-        exact, eerr = _exact(args.query, args.scope, max(args.limit * 2, 20))
+        exact, eerr = _exact(
+            args.query, args.scope, max(args.limit * 2, 20),
+            diagnostic=exact_diagnostics if args.diagnostics else None,
+        )
     if args.mode in ("semantic", "hybrid"):
         semantic, serr = _semantic(args.query, args.scope, max(args.limit * 2, 20))
 
@@ -497,6 +512,10 @@ def main():
         "abstain_reason": abstain_reason,
         "results": rows,
     }
+    if args.diagnostics:
+        payload["diagnostics"] = {
+            "exact_backend": exact_diagnostics.get("exact_backend", "unknown"),
+        }
     if args.json:
         print(json.dumps(payload, ensure_ascii=False, indent=2))
     else:
