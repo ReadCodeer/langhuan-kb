@@ -69,6 +69,20 @@ the raw JSON `dataset.fetch_fixtures` array.
   samples. `fallback_used=true` means the actual backend was `grep` while
   `KB_EXACT_BACKEND` was not explicitly set to `grep`. The benchmark does not
   infer the backend from query length.
+
+  **Why `force_grep=True` still records `actual_backend=trigram`:** the
+  parameter name is historical and does not mean "unconditionally run grep".
+  Verified from the source call chain: `kb_search._exact()` invokes
+  `query.py --grep`; `query.py:main` maps `--grep` to `force_grep=True`;
+  `query.py:_search()` treats `force_grep or _has_chinese(query)` as the
+  grep-family branch, and within that branch it tries `_trigram_search()`
+  first when `KB_EXACT_BACKEND` is `auto` or `trigram`. It returns
+  `mode="trigram"` when `_trigram_search()` returns a result list (even an
+  empty list), and calls `_grep_search()` only when trigram is unavailable or
+  the query is ineligible. Thus this is the actual `kb_search --mode exact`
+  path, and the `trigram` samples are not a mislabeled grep run. The
+  differential tests assert `search_forced_mode=="trigram"` for eligible
+  queries and `"grep"` for short/whitespace queries.
 - Queries are grouped into five categories: `trigram_eligible`,
   `short_fallback`, `chinese_multiword`, `special_chars`, and `case_boundary`.
   Each category has multiple query variants. Category order is shuffled in
@@ -116,9 +130,11 @@ results; use the new `search` and `fetch` sections.
 ## 3. Search cold start results
 
 Cold start launches a fresh `kb_search` process for every sample. Five samples
-per category were recorded; this is sufficient to report a cold-start check,
-but it is a small cold-start sample and must not be described as a stable
-long-tail distribution.
+per category were recorded. These are **exploratory** cold-start observations
+(A02 is partial for cold start), not a stable P95 estimate and not a
+performance-pass/fail basis. A full A02 cold-start claim would require at
+least 100 valid samples per category; the implementation supports that via
+`--cold-rounds 100` if the additional runtime is acceptable.
 
 | Scale | Category | Valid | Failures | Timeouts | Timeout rate | P50 ms | P95 ms | Max ms |
 |---|---|---:|---:|---:|---:|---:|---:|---:|

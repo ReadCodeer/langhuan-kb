@@ -13,12 +13,26 @@ ready.**
 | Real external user validation | 0/3 | No non-author trial feedback recorded yet |
 | Retrieval quality | Local baseline collected | 100 local queries: exact Hit@5=0.94/MRR=0.728; hybrid Hit@5=0.99/MRR=0.99; multi-doc special 3/3 with hybrid; local only, not published |
 | Performance | Synthetic baseline measured; 10k not met for all shapes | 2026-12-27 exact benchmark: 1k warm P95 is 0.88 ms for trigram/special and 91.65-92.45 ms for grep fallback; 10k warm P95 is 4.28 ms for trigram and 4.48 ms for special, but 5,622.97-5,637.20 ms for short, multiword, and space-boundary grep fallback |
-| Cold start and fetch | Synthetic baseline measured | 1k/10k cold start is 5 samples per query category; 10k cold P95 spans 181.56 ms (trigram) to 6,404.95 ms (grep fallback). Fetch covers MD/TXT/PDF, size buckets, ranges, and directories with 100 samples per cache state and scale; all succeeded with 0 timeouts |
+| Cold start (exploratory) and fetch | Synthetic baseline measured; cold start A02 partial | 1k/10k cold start has 5 exploratory samples per query category, so its P95 is not a stable distribution (10k spans 181.56 ms for trigram to 6,404.95 ms for grep fallback). Fetch covers MD/TXT/PDF, size buckets, ranges, and directories with 100 samples per cache state and scale; all succeeded with 0 timeouts |
 | Data safety and recovery | Partial | Hash checks, stale rejection, tombstones, `.icloud` placeholder tests; `docs/ICLOUD-ACCEPTANCE.md` now has source-verified counter definitions and observation template; no multi-week iCloud soak |
 | Release documentation | Mostly complete | Install/upgrade/uninstall/migration/FAQ/use-case docs and release checklist; benchmark and iCloud records updated |
 
 The local eval set is private and remains outside the public repository. The
 hybrid result is a local baseline, not an external quality claim.
+
+Acceptance notes for this remediation round:
+
+- **A02 is partial**: warm search has 100 valid samples per category, while
+  cold search has only 5 exploratory samples per category. Cold-start P50/P95
+  must not be used as a pass/fail performance claim until it is expanded to
+  100 valid samples per category.
+- **A04 is verified against source and tests**: `force_grep=True` selects the
+  grep-family branch in `query._search()`, which tries `_trigram_search()`
+  first under `KB_EXACT_BACKEND=auto`; the differential tests assert
+  `trigram` for eligible queries and `grep` for short/whitespace queries.
+- **A16 is pending remote verification**: the local Python 3.11/3.12
+  CI-equivalent runs pass, but GitHub Actions has not been run for these
+  commits and must not be marked passed in this document.
 
 ## Performance evidence and validity
 
