@@ -95,11 +95,16 @@ from an interrupted sync or a real iCloud deletion race.
 Add one row per read-only check. Use local date/time, include the tested Git
 commit and exit code, and never include private paths or document names.
 
-| Date (local) | Commit | Command | Exit | new | modified | deleted | pending_delete | confirmed_missing | confirmed_delete | scan_incomplete | mass_missing | Result / notes |
+| Date (local) | Tested commit | Command | Exit | new | modified | deleted | pending_delete | confirmed_missing | confirmed_delete | scan_incomplete | mass_missing | Result / notes |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|---|---|---|
 | 2026-12-27 | v0.5.9 | `sync.py --check` | 0 | 0 | 0 | 0 | 0 (state inspection) | 28 | 28 | false | false | Stable read-only check; 28 historical confirmed tombstones, no live transaction |
 | 2026-12-27 13:23 CST | `e862e14` | `sync.py --check` | 0 | 0 | 0 | 0 | 0 | 28 | 28 | false | false | 0.401s; `.icloud` placeholders=0; no live `.kb_transaction`; matching historical confirmed count |
 |  |  | `sync.py --check` |  |  |  |  |  |  |  |  |  |  |
+
+The `Tested commit` column is the workspace code version present when the
+read-only check ran. The 2026-12-27 13:23 CST check ran on `e862e14`; the
+result was subsequently recorded in commit `09f1db6`. `sync.py` did not change
+between those two commits (or from the tagged v0.5.9 code).
 
 Observation rules:
 

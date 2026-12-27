@@ -247,6 +247,11 @@ With `--fetch-rounds 5`, each cache state has 100 samples per scale.
 
 Every fetch sample verified path, content, locator, and source hashes.
 
+Sample-size caveat: Markdown and TXT each have 45 samples per cache state per
+scale, while PDF has only 2 page locators (10 samples per cache state per
+scale, 5 per page). PDF P95 values are useful for observing this fixture and
+should not be generalized into a PDF-wide performance claim.
+
 | Scale | Cache state | Samples | Success | Failure | Timeout | Timeout rate | P50 ms | P95 ms | Max ms |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
 | 1,000 | fresh_process_fetch | 100 | 100 | 0 | 0 | 0.00% | 57.05 | 93.99 | 97.48 |
