@@ -138,6 +138,7 @@ commit business documents, PDFs/DOCX, `raw_*`, `fts_index.db`, `.zvec-grep/`,
 - [docs/BENCHMARK.md](docs/BENCHMARK.md) — local synthetic retrieval baseline
 - [docs/V1-READINESS.md](docs/V1-READINESS.md) — observation-period gates and metrics
 - [docs/EVALUATION.md](docs/EVALUATION.md) — real retrieval evaluation protocol
+- [docs/FAULT-INJECTION-MATRIX.md](docs/FAULT-INJECTION-MATRIX.md) — fault-injection coverage matrix
 - [docs/ICLOUD-ACCEPTANCE.md](docs/ICLOUD-ACCEPTANCE.md) — read-only iCloud acceptance record
 - [docs/RELEASE-CHECKLIST.md](docs/RELEASE-CHECKLIST.md) — pre-release verification
 - [docs/MCP-CLIENTS.md](docs/MCP-CLIENTS.md) — client examples and tool errors

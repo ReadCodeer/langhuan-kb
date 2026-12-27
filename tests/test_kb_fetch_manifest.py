@@ -64,6 +64,12 @@ class FetchManifestPathTest(unittest.TestCase):
         self.assertNotEqual(p.returncode, 0)
         self.assertIn("STALE_CONTENT", p.stderr + p.stdout)
 
+    def test_tampered_source_text_is_rejected(self):
+        (self.source / "a.txt").write_text("source changed\n", encoding="utf-8")
+        p = self.run_fetch()
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("STALE_CONTENT", p.stderr + p.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

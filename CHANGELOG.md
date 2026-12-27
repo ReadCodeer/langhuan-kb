@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented here.
 
+## [0.5.1] - 2026-12-26
+
+### Tests
+
+- Added fault-injection coverage for concurrent writers (`KB_BUSY`), corrupted
+  FTS databases, and source/raw text tampering.
+- Added `docs/FAULT-INJECTION-MATRIX.md` to track remaining crash/zvec/read
+  concurrency and log-privacy checks.
+
 ## [0.5.0] - 2026-12-26
 
 ### Observation baseline
