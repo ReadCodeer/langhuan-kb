@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented here.
 
+## [0.5.5] - 2026-12-27
+
+### Performance
+
+- Cache visibility snapshot per query process, eliminating repeated state and
+  denylist reads during exact search.
+- Add optional FTS5 trigram exact backend; default `auto` uses it when
+  available and falls back to grep for short or multi-token queries.
+- Preserve exact result metadata (`line`, `snippet`, `match_count`) for trigram
+  hits.
+
 ## [0.5.4] - 2026-12-26
 
 ### Added
