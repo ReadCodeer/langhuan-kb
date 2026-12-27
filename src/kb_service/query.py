@@ -32,11 +32,17 @@ except ImportError:
     except Exception:
         kb_visibility = None
 
+_VISIBILITY_SNAPSHOT = None
+
+
 def _visible(path, source_type="text"):
+    global _VISIBILITY_SNAPSHOT
     if kb_visibility is None:
         return False
+    if _VISIBILITY_SNAPSHOT is None:
+        _VISIBILITY_SNAPSHOT = kb_visibility.snapshot()
     scope = "corpus" if str(source_type).startswith("corpus") else "main"
-    return kb_visibility.visible(path, scope)
+    return kb_visibility.visible(path, scope, snapshot=_VISIBILITY_SNAPSHOT)
 
 source_names = {
     "text": "📄 文本",

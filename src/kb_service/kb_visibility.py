@@ -120,10 +120,19 @@ def is_denied(path):
         return True
 
 
-def status(path, scope="main"):
+def snapshot():
+    """Return a read-only visibility snapshot for repeated path checks in one process."""
+    return {"paths": _deny_paths(), "state": read_state()}
+
+
+def status(path, scope="main", snapshot=None):
     try:
-        paths = _deny_paths()
-        state = read_state()
+        if snapshot is None:
+            paths = _deny_paths()
+            state = read_state()
+        else:
+            paths = snapshot["paths"]
+            state = snapshot["state"]
     except (OSError, ValueError, TypeError, KeyError, sqlite3.Error, RuntimeError):
         return "visibility_unavailable"
     try:
@@ -145,8 +154,8 @@ def status(path, scope="main"):
     return "active"
 
 
-def visible(path, scope="main"):
-    return status(path, scope) in {"active", "restored", "pending_delete"}
+def visible(path, scope="main", snapshot=None):
+    return status(path, scope, snapshot=snapshot) in {"active", "restored", "pending_delete"}
 
 
 def filter_rows(rows, scope="main", key="path"):

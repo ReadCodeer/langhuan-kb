@@ -23,6 +23,8 @@ class QueryJsonTest(unittest.TestCase):
                 f"纾困贷 示例 {i}", encoding="utf-8")
         (cls.root / "raw_text" / "repeat.txt").write_text(
             "纾困贷 纾困贷 纾困贷", encoding="utf-8")
+        (cls.root / "raw_text" / "denied.txt").write_text(
+            "纾困贷 不应返回", encoding="utf-8")
         (cls.root / "kb_corpus" / "corpus.txt").write_text("对话 示例", encoding="utf-8")
         (cls.root / ".kb_denylist.json").write_text(
             json.dumps({"version": 1, "paths": ["raw_text/denied.txt"]}), encoding="utf-8")
@@ -75,6 +77,11 @@ class QueryJsonTest(unittest.TestCase):
         data = self.run_json("--grep", "不存在的唯一测试词-8c19e1", "--scope", "all")
         self.assertEqual(data["count"], 0)
         self.assertEqual(data["results"], [])
+
+    def test_denied_path_is_excluded_from_snapshot(self):
+        data = self.run_json("--grep", "纾困贷", "--scope", "main")
+        names = [row["filename"] for row in data["results"]]
+        self.assertNotIn("denied.txt", names)
 
 
 if __name__ == "__main__":
