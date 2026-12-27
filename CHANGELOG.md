@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented here.
 
+## [0.5.2] - 2026-12-26
+
+### Tests
+
+- Added publish-crash recovery test that kills after `FTS_PUBLISHED` and
+  verifies rollback through `--recover-only`.
+- Added concurrent MCP fetch during writer-lock fail-closed test.
+- Added hybrid-without-zvec fail-closed test.
+
 ## [0.5.1] - 2026-12-26
 
 ### Tests

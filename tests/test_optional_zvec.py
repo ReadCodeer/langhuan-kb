@@ -42,6 +42,13 @@ class OptionalZvecTest(unittest.TestCase):
             self.assertEqual(result["mode"], "exact")
             self.assertEqual(result["count"], 1)
 
+            hybrid = {**search, "KB_ZG_BINARY": "/nonexistent/zg"}
+            p = subprocess.run([sys.executable, str(SEARCH), "--query", "纾困贷",
+                                "--mode", "hybrid", "--json"],
+                               env=hybrid, capture_output=True, text=True, timeout=120)
+            self.assertNotEqual(p.returncode, 0)
+            self.assertIn("KB_UNAVAILABLE", p.stderr + p.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()
