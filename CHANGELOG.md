@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented here.
 
+## [0.5.6] - 2026-12-27
+
+### Fixed
+
+- Restrict exact grep to configured classification directories; do not search
+  `logs/` or auxiliary directories.
+- Match Chinese multi-term exact queries against filenames when the terms do
+  not appear together in body text.
+
 ## [0.5.5] - 2026-12-27
 
 ### Performance

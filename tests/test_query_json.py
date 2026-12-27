@@ -28,6 +28,8 @@ class QueryJsonTest(unittest.TestCase):
         (cls.root / "logs").mkdir()
         (cls.root / "logs" / "eval_special.md").write_text(
             "纾困贷 评测日志不应进入知识检索", encoding="utf-8")
+        (cls.root / "raw_text" / "核心系统介绍.txt").write_text(
+            "这是系统说明正文", encoding="utf-8")
         (cls.root / "kb_corpus" / "corpus.txt").write_text("对话 示例", encoding="utf-8")
         (cls.root / ".kb_denylist.json").write_text(
             json.dumps({"version": 1, "paths": ["raw_text/denied.txt"]}), encoding="utf-8")
@@ -90,6 +92,11 @@ class QueryJsonTest(unittest.TestCase):
         data = self.run_json("--grep", "纾困贷", "--scope", "main")
         names = [row["filename"] for row in data["results"]]
         self.assertNotIn("eval_special.md", names)
+
+    def test_chinese_filename_terms_can_match_without_spaces(self):
+        data = self.run_json("--grep", "核心系统 介绍", "--scope", "main")
+        names = [row["filename"] for row in data["results"]]
+        self.assertIn("核心系统介绍.txt", names)
 
 
 if __name__ == "__main__":

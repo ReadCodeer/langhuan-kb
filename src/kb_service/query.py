@@ -209,6 +209,15 @@ def _grep_search(query, limit=15, source=None, scope="all"):
                 total_terms=len(keywords)))
         else:
             if not all(kw in content_lower for kw in and_keywords):
+                filename_lower = os.path.basename(path).lower()
+                if not all(kw in filename_lower for kw in and_keywords):
+                    return
+                fn_matches = sum(filename_lower.count(kw) for kw in and_keywords)
+                results.append(_source_result(
+                    path, source_type, 1, os.path.basename(path),
+                    match_count=fn_matches,
+                    matched_terms=sum(1 for kw in and_keywords if kw in filename_lower),
+                    total_terms=len(and_keywords)))
                 return
             best = (0, "", 0)
             for li, line in enumerate(lines[:1000], 1):
