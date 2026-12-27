@@ -236,6 +236,26 @@ def _grep_search(query, limit=15, source=None, scope="all"):
     return results[:limit]
 
 
+def _query_meta(path, query):
+    """Return line/snippet/count metadata for a trigram hit."""
+    keywords = [kw.strip().lower() for kw in query.split() if kw.strip()]
+    try:
+        with open(path, "r", encoding="utf-8", errors="replace") as fh:
+            content = fh.read()
+    except OSError:
+        return 0, "", 0, 0, len(keywords)
+    content_lower = content.lower()
+    match_count = sum(content_lower.count(kw) for kw in keywords)
+    matched_terms = sum(1 for kw in keywords if kw in content_lower)
+    best = (0, "", 0)
+    for li, line in enumerate(content.splitlines()[:1000], 1):
+        low = line.lower()
+        count = sum(1 for kw in keywords if kw in low)
+        if count > best[2]:
+            best = (li, line.strip()[:300], count)
+    return best[0], best[1], match_count, matched_terms, len(keywords)
+
+
 def _trigram_search(query, limit=15, source=None, scope="all"):
     """Optional FTS5 trigram exact search; returns None when unavailable."""
     if kb_visibility is None or not os.path.exists(DB_PATH):
@@ -270,14 +290,19 @@ def _trigram_search(query, limit=15, source=None, scope="all"):
         return None
     finally:
         conn.close()
-    return [
-        _source_result(
-            row["file_path"], row["source_type"],
-            snippet=row["snippet_text"] or "", mode="trigram",
-        )
-        for row in rows
-        if _visible(row["file_path"], row["source_type"])
-    ]
+    results = []
+    for row in rows:
+        if not _visible(row["file_path"], row["source_type"]):
+            continue
+        line, snippet, match_count, matched_terms, total_terms = _query_meta(
+            row["file_path"], query)
+        results.append(_source_result(
+            row["file_path"], row["source_type"], line,
+            snippet or row["snippet_text"] or "", mode="trigram",
+            match_count=match_count, matched_terms=matched_terms,
+            total_terms=total_terms,
+        ))
+    return results
 
 
 def _fts_search(query, limit=15, source=None, scope="all"):
