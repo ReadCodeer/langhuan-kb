@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented here.
 
+## [0.5.7] - 2026-12-27
+
+### Evaluation
+
+- Add per-query `expected_count`, `matched_expected`, `all_expected`.
+- Add aggregate `multi_doc_queries`, `multi_doc_all_expected`, and
+  `multi_doc_all_expected_rate` to `kb_eval.py --json`.
+- Document multi-document scoring in `docs/EVALUATION.md`.
+
 ## [0.5.6] - 2026-12-27
 
 ### Fixed

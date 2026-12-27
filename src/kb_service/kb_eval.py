@@ -36,18 +36,24 @@ def run_one(item, mode, scope, topk):
     expected = item["expect"]
     rank = None
     hit_name = None
+    matched_expected = []
     for i, row in enumerate(data.get("results", []), 1):
         hay = (row.get("filename") or "") + " " + (row.get("path") or "")
-        if any(x in hay for x in expected):
+        for exp in expected:
+            if exp in hay and exp not in matched_expected:
+                matched_expected.append(exp)
+        if rank is None and any(x in hay for x in expected):
             rank = i
             hit_name = row.get("filename")
-            break
     return {
         "id": item["id"],
         "query": item["query"],
         "rank": rank,
         "hit": hit_name,
         "expected": expected,
+        "expected_count": len(expected),
+        "matched_expected": matched_expected,
+        "all_expected": bool(expected) and len(matched_expected) == len(expected),
         "returned": [r.get("filename") for r in data.get("results", [])[:5]],
         "error": None,
     }
@@ -73,6 +79,7 @@ def main():
     hit3 = sum(1 for r in rows if r.get("rank") and r["rank"] <= 3)
     hit5 = sum(1 for r in rows if r.get("rank") and r["rank"] <= 5)
     mrr = round(sum(1.0 / rank for rank in ranks) / n, 4) if n else 0
+    multi = [r for r in rows if r.get("expected_count", 0) > 1]
     result = {
         "mode": args.mode,
         "scope": args.scope,
@@ -81,6 +88,12 @@ def main():
         "hit@3": round(hit3 / n, 4) if n else 0,
         "hit@5": round(hit5 / n, 4) if n else 0,
         "mrr": mrr,
+        "multi_doc_queries": len(multi),
+        "multi_doc_all_expected": sum(1 for r in multi if r.get("all_expected")),
+        "multi_doc_all_expected_rate": (
+            round(sum(1 for r in multi if r.get("all_expected")) / len(multi), 4)
+            if multi else None
+        ),
         "rows": rows,
     }
     if args.json:
