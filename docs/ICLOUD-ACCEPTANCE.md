@@ -98,6 +98,7 @@ commit and exit code, and never include private paths or document names.
 | Date (local) | Commit | Command | Exit | new | modified | deleted | pending_delete | confirmed_missing | confirmed_delete | scan_incomplete | mass_missing | Result / notes |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|---|---|---|
 | 2026-12-27 | v0.5.9 | `sync.py --check` | 0 | 0 | 0 | 0 | 0 (state inspection) | 28 | 28 | false | false | Stable read-only check; 28 historical confirmed tombstones, no live transaction |
+| 2026-12-27 13:23 CST | `e862e14` | `sync.py --check` | 0 | 0 | 0 | 0 | 0 | 28 | 28 | false | false | 0.401s; `.icloud` placeholders=0; no live `.kb_transaction`; matching historical confirmed count |
 |  |  | `sync.py --check` |  |  |  |  |  |  |  |  |  |  |
 
 Observation rules:
@@ -120,16 +121,16 @@ Observation rules:
 - One maintainer macOS/iCloud point-in-time read-only acceptance pass
   (2026-12-27) with no placeholders, no scan errors, and no mass-missing
   signal.
-- Read-only state inspection at review time: 28 `confirmed_delete` tombstones
-  and no live `.kb_transaction` journal.
+- A second live read-only `sync.py --check` at 2026-12-27 13:23 CST: exit 0,
+  `new=0 modified=0 deleted=0 pending_delete=0 confirmed_missing=28
+  confirmed_delete=28 scan_incomplete=false mass_missing=false`, 0 `.icloud`
+  placeholders, and no live `.kb_transaction` journal.
 - Automated synthetic tests for pending/confirmed/restored deletion lifecycle,
   `.icloud` placeholders blocking deletion, and historical tombstones not
   triggering `mass_missing`.
 
 **Not yet verified**
 
-- A new live `sync.py --check` from this remediation environment (the source
-  root was not available here; the recorded 2026-12-27 pass is retained).
 - Continuous multi-week observation on macOS/iCloud.
 - Recovery after a real interrupted sync or interrupted publication transaction.
 - Recovery when many iCloud placeholders appear at once.
