@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented here.
 
+## [0.5.3] - 2026-12-26
+
+### Tests
+
+- Parameterized publish-crash recovery across `RAW_PUBLISHED`,
+  `FTS_PUBLISHED`, and `STATE_COMMITTED`.
+- Added end-to-end deletion confirmation and restore/fetch recovery.
+- Allow an empty FTS generation when the final source document is deleted.
+
 ## [0.5.2] - 2026-12-26
 
 ### Tests

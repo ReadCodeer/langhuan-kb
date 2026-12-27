@@ -104,8 +104,6 @@ def build_candidate(root, target, state, overlay):
     exclusions = visibility.exclusions(state)
     files = {rel: kind for rel, kind in _files(root, overlay).items()
              if not visibility.matches_exclusion(rel, exclusions)}
-    if not files:
-        raise tx.TransactionError("FTS_BUILD_FAILED: no files discovered")
     generation = time.strftime("gen-%Y%m%d-%H%M%S-") + uuid.uuid4().hex
     now = time.strftime("%Y-%m-%d %H:%M:%S")
     with contextlib.closing(sqlite3.connect(target)) as db:
