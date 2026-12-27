@@ -70,8 +70,11 @@ multi_doc_all_expected_rate
 ```
 
 A query counts as `multi_doc_all_expected` only when every `expect` fragment
-appears in the returned top-K set. Use `--topk 10` or higher for cross-document
-checks; Hit@K still credits any one expected document.
+appears in the returned top-K set and the matches use distinct result rows.
+Matching is maximum bipartite matching, so expected ordering does not cause
+false misses; duplicate expected identifiers are normalized before scoring.
+Use `--topk 10` or higher for cross-document checks; Hit@K still credits any
+one expected document.
 
 Run exact first (dependency-free), then hybrid when zvec is available. Do not
 mix synthetic and real-query results into one unlabeled chart.

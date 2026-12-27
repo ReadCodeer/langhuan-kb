@@ -20,22 +20,55 @@ EVAL = os.path.join(KB, "tests", "eval_queries.json")
 SEARCH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "kb_search.py")
 
 
+def normalize_expected(expected):
+    """Deduplicate expected document identifiers while preserving order."""
+    normalized = []
+    for item in expected or []:
+        if not isinstance(item, str) or not item.strip():
+            continue
+        item = item.strip()
+        if item not in normalized:
+            normalized.append(item)
+    return normalized
+
+
 def match_expected(expected, results):
-    """Match each expected fragment to a distinct result row (one-to-one)."""
-    matched = []
-    used_rows = set()
+    """Maximum bipartite matching of expected fragments to distinct result rows."""
+    expected = normalize_expected(expected)
+    edges = []
+    for exp in expected:
+        edges.append([
+            i for i, row in enumerate(results)
+            if exp in ((row.get("filename") or "") + " " + (row.get("path") or ""))
+        ])
+
+    match_row_to_exp = {}
+
+    def augment(exp_index, seen):
+        for row_index in edges[exp_index]:
+            if row_index in seen:
+                continue
+            seen.add(row_index)
+            if (row_index not in match_row_to_exp
+                    or augment(match_row_to_exp[row_index], seen)):
+                match_row_to_exp[row_index] = exp_index
+                return True
+        return False
+
+    matched_indices = []
+    for exp_index in range(len(expected)):
+        if augment(exp_index, set()):
+            matched_indices.append(exp_index)
+    matched = [expected[i] for i in sorted(matched_indices)]
+
     first_rank = None
     first_name = None
     for i, row in enumerate(results, 1):
         hay = (row.get("filename") or "") + " " + (row.get("path") or "")
-        if first_rank is None and any(x in hay for x in expected):
+        if any(x in hay for x in expected):
             first_rank = i
             first_name = row.get("filename")
-        for exp in expected:
-            if exp not in matched and exp in hay and i not in used_rows:
-                matched.append(exp)
-                used_rows.add(i)
-                break
+            break
     return first_rank, first_name, matched
 
 
@@ -52,7 +85,7 @@ def run_one(item, mode, scope, topk):
     except json.JSONDecodeError:
         return {"id": item["id"], "query": item["query"], "error": "invalid_json", "rank": None}
 
-    expected = item["expect"]
+    expected = normalize_expected(item.get("expect"))
     results = data.get("results", [])
     rank, hit_name, matched_expected = match_expected(expected, results)
     return {

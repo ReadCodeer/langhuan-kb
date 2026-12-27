@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here.
 
+## [0.5.9] - 2026-12-27
+
+### Fixed
+
+- Use maximum bipartite matching for multi-document expected results; duplicate
+  expected identifiers are normalized and ordering cannot cause false misses.
+- Add trigram/grep denylist differential test.
+
 ## [0.5.8] - 2026-12-27
 
 ### Fixed

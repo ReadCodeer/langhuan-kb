@@ -44,5 +44,34 @@ class QueryTrigramTest(unittest.TestCase):
             self.assertEqual(data["count"], 1)
 
 
+    def test_trigram_and_grep_agree_with_denylist(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td) / "kb"
+            source = Path(td) / "source"
+            source.mkdir()
+            (source / "a.txt").write_text("纾困贷 正常文档\n", encoding="utf-8")
+            (source / "c.txt").write_text("纾困贷 排除文档\n", encoding="utf-8")
+            env = {**os.environ, "KB_ROOT": str(root), "KB_SOURCE": str(source),
+                   "PYTHONPATH": str(SERVICE)}
+            p = subprocess.run([sys.executable, str(SYNC), "--init"], env=env,
+                               capture_output=True, text=True, timeout=120)
+            self.assertEqual(p.returncode, 0, p.stderr or p.stdout)
+            (root / ".kb_denylist.json").write_text(
+                json.dumps({"version": 1, "paths": ["raw_text/c.txt.txt"]}),
+                encoding="utf-8")
+            outputs = {}
+            for backend in ("grep", "trigram"):
+                qenv = {**env, "KB_EXACT_BACKEND": backend}
+                p = subprocess.run(
+                    [sys.executable, str(QUERY), "--json", "--grep", "纾困贷",
+                     "--scope", "main"], env=qenv, capture_output=True, text=True)
+                self.assertEqual(p.returncode, 0, p.stderr or p.stdout)
+                data = json.loads(p.stdout)
+                outputs[backend] = sorted(
+                    row["filename"] for row in data["results"])
+            self.assertEqual(outputs["grep"], outputs["trigram"])
+            self.assertEqual(outputs["grep"], ["a.txt.txt"])
+
+
 if __name__ == "__main__":
     unittest.main()

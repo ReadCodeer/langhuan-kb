@@ -1,3 +1,3 @@
 """Langhuan KB service package (Phase 1 extraction)."""
 
-__version__ = "0.5.8"
+__version__ = "0.5.9"
