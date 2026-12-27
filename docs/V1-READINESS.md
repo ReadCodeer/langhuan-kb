@@ -3,16 +3,19 @@
 This document records observation-period gates for `langhuan-kb`. It is not a
 promise of a release date.
 
-## Current status (v0.4.x)
+## Current status (v0.5.6)
 
 | Gate | Current state | Evidence |
 |---|---|---|
-| Core sync, search, fetch, migration, recovery | Partial | 44 tests; clean-clone CI; migration helper; no long-running external field data |
+| Core sync, search, fetch, migration, recovery | Partial | 56 tests; clean-clone CI; fault matrix; no multi-week external soak |
 | Real external user validation | 0/3 | No non-author trial feedback recorded yet |
-| Retrieval quality | Not yet | Synthetic eval only; no representative 100+ query real-document set |
-| Performance | Not yet | 1000 synthetic docs exact p50 ~2.46 s; 10000-doc exact run exceeded 120 s in the first measurement |
+| Retrieval quality | Local baseline collected | 100 local queries: exact Hit@5=0.94/MRR=0.728; hybrid Hit@5=0.99/MRR=0.99; local only, not published |
+| Performance | 1k/10k target met with trigram | 1k exact p95=199.47ms; 10k exact p95=177.00ms; old indexes without trigram fall back to grep |
 | Data safety and recovery | Partial | Hash checks, stale rejection, tombstones, `.icloud` placeholder tests; no documented multi-week iCloud soak |
 | Release documentation | Mostly complete | Install/upgrade/uninstall/migration/FAQ/use-case docs and release checklist |
+
+The local eval set is private and remains under `~/knowledge/tests/`. The
+hybrid result is a local baseline, not an external quality claim.
 
 ## Observation metrics
 

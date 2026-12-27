@@ -31,6 +31,24 @@ stable, non-sensitive filename fragments.
 - Conflict/version/date questions where `asof` or `stability` matters.
 - Queries where the right answer is “not found” (abstain cases).
 
+Current `kb_eval.py` reports a query as a hit when any `expect` fragment
+matches a top-K result. It does not yet measure all expected documents for a
+true multi-document question; treat `cross_doc` cases as an initial signal
+until a multi-document metric is added. `abstain` cases are kept in a separate
+local file and checked for `count=0`/`abstained=true`, not mixed into
+Hit/MRR denominators.
+
+Local observation set on 2026-12-27 (not committed):
+
+```text
+eval_queries_v2_20261227.json       100 queries
+eval_special_cases_20261227.json     13 queries
+eval_abstain_20261227.json            4 queries
+```
+
+The local set is intentionally kept under `~/knowledge/tests/`; only synthetic
+examples belong in the public repository.
+
 ## Metrics to record
 
 ```text
