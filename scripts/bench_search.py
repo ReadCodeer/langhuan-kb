@@ -4,6 +4,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import platform
 import statistics
 import subprocess
 import sys
@@ -96,6 +97,13 @@ def main():
                 "p95": percentile(fetch_ms, 0.95),
                 "max": round(max(fetch_ms), 2) if fetch_ms else None,
                 "timeouts": fetch_timeouts,
+            },
+            "search_exact_samples_ms": [round(x, 2) for x in search_ms],
+            "fetch_line_samples_ms": [round(x, 2) for x in fetch_ms],
+            "environment": {
+                "python": sys.version.split()[0],
+                "platform": platform.platform(),
+                "kb_exact_backend": os.environ.get("KB_EXACT_BACKEND", "auto"),
             },
         }
         print(json.dumps(result, ensure_ascii=False, indent=2))

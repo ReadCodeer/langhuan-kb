@@ -10,7 +10,7 @@ promise of a release date.
 | Core sync, search, fetch, migration, recovery | Partial | 68 tests; clean-clone CI; fault matrix; no multi-week external soak |
 | Real external user validation | 0/3 | No non-author trial feedback recorded yet |
 | Retrieval quality | Local baseline collected | 100 local queries: exact Hit@5=0.94/MRR=0.728; hybrid Hit@5=0.99/MRR=0.99; multi-doc special 3/3 with hybrid; local only, not published |
-| Performance | 1k/10k target met with trigram | 1k exact p95=199.47ms; 10k exact p95=177.00ms; old indexes without trigram fall back to grep |
+| Performance | 1k target met; 10k mixed | 100-round 1k exact p95=172.75ms; 10k trigram-eligible p50=163.27ms but short-query fallback p95=6036.02ms; target not met across all query shapes |
 | Data safety and recovery | Partial | Hash checks, stale rejection, tombstones, `.icloud` placeholder tests; no documented multi-week iCloud soak |
 | Release documentation | Mostly complete | Install/upgrade/uninstall/migration/FAQ/use-case docs and release checklist |
 
