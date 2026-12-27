@@ -111,6 +111,23 @@ PYTHONPATH=src/kb_service \
 For zvec-capable installations, optional variables are `KB_ZVEC_EMBEDDING`,
 `KB_ZVEC_EMBEDDING_CONCURRENCY`, `KB_ZVEC_DAEMON_LOG`, and `KB_ZVEC_LOG_DIR`.
 
+### Exact search backend
+
+The default exact backend remains the compatibility grep path. New indexes
+also include an optional FTS5 trigram table for single-token queries of at
+least three characters:
+
+```bash
+KB_EXACT_BACKEND=trigram   # use trigram when the table exists
+KB_EXACT_BACKEND=auto      # use trigram when available, otherwise grep
+KB_EXACT_BACKEND=grep      # default compatibility path
+```
+
+Queries shorter than three characters, queries containing whitespace or `|`,
+and old indexes without the trigram table fall back to grep. The exact backend
+does not affect `kb_fetch` evidence verification or the single-writer sync
+transaction.
+
 `zvec_supervisor.py` owns `zg server run --listen 127.0.0.1:7999` as a child
 process, probes `/healthz` every 30 seconds, and probes the MCP endpoint every
 two hours. It restarts only its own child; no external process manager is

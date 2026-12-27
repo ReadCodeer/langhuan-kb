@@ -32,6 +32,7 @@ LIMIT = 500_000
 SCHEMA = """
 CREATE TABLE documents (id INTEGER PRIMARY KEY, source_type TEXT, filename TEXT, file_path TEXT, indexed_at TEXT);
 CREATE VIRTUAL TABLE documents_fts USING fts5(title, content, tokenize='unicode61');
+CREATE VIRTUAL TABLE documents_trigram USING fts5(title, content, tokenize='trigram');
 CREATE TABLE kb_source_manifest (document_path TEXT PRIMARY KEY, source_type TEXT, source_sha256 TEXT, indexed_sha256 TEXT, file_size INTEGER, indexed_chars INTEGER, truncated INTEGER, last_indexed_at TEXT, active INTEGER, tombstone_status TEXT);
 CREATE TABLE kb_meta (key TEXT PRIMARY KEY, value TEXT);
 """
@@ -126,10 +127,13 @@ def build_candidate(root, target, state, overlay):
                              (kind, filename, path, now))
             db.execute("INSERT INTO documents_fts(rowid,title,content) VALUES(?,?,?)",
                        (row.lastrowid, filename.replace(".txt", "").replace(".md", "")[:200], text))
+            db.execute("INSERT INTO documents_trigram(rowid,title,content) VALUES(?,?,?)",
+                       (row.lastrowid, filename.replace(".txt", "").replace(".md", "")[:200], text))
             db.execute("INSERT INTO kb_source_manifest VALUES(?,?,?,?,?,?,?,?,?,?)",
                        (path, kind, source_hash, indexed_hash, len(data), len(text), truncated, now, 1, "active"))
             manifests[path] = (source_hash, indexed_hash)
         db.execute("INSERT INTO documents_fts(documents_fts) VALUES('integrity-check')")
+        db.execute("INSERT INTO documents_trigram(documents_trigram) VALUES('integrity-check')")
         db.commit()
         if db.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
             raise tx.TransactionError("FTS_INTEGRITY_FAILED")
@@ -143,7 +147,7 @@ def build_candidate(root, target, state, overlay):
             checked.add(path)
         if checked != manifests.keys() or any(
             db.execute(f"SELECT count(*) FROM {table}").fetchone()[0] != len(manifests)
-            for table in ("documents", "documents_fts", "kb_source_manifest")
+            for table in ("documents", "documents_fts", "documents_trigram", "kb_source_manifest")
         ):
             raise tx.TransactionError("FTS_PATH_SET_MISMATCH")
     tx.reject_sidecars(target)

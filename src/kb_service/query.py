@@ -236,6 +236,50 @@ def _grep_search(query, limit=15, source=None, scope="all"):
     return results[:limit]
 
 
+def _trigram_search(query, limit=15, source=None, scope="all"):
+    """Optional FTS5 trigram exact search; returns None when unavailable."""
+    if kb_visibility is None or not os.path.exists(DB_PATH):
+        return None
+    query = query.strip()
+    if len(query) < 3 or "|" in query or any(ch.isspace() for ch in query):
+        return None
+    conn = kb_visibility.tx.connect(Path(DB_PATH))
+    conn.row_factory = sqlite3.Row
+    try:
+        exists = conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='documents_trigram'"
+        ).fetchone()
+        if not exists:
+            return None
+        sql = """
+        SELECT d.id, d.source_type, d.filename, d.file_path,
+               snippet(documents_trigram, 1, '<<', '>>', '...', 32) AS snippet_text
+        FROM documents_trigram f
+        JOIN documents d ON d.id = f.rowid
+        WHERE documents_trigram MATCH ?
+        """
+        params = ['"' + query.replace('"', '""') + '"']
+        sql += _scope_sql(scope)
+        if source:
+            sql += " AND d.source_type = ?"
+            params.append(source)
+        sql += " ORDER BY rank LIMIT ?"
+        params.append(limit)
+        rows = conn.execute(sql, params).fetchall()
+    except sqlite3.Error:
+        return None
+    finally:
+        conn.close()
+    return [
+        _source_result(
+            row["file_path"], row["source_type"],
+            snippet=row["snippet_text"] or "", mode="trigram",
+        )
+        for row in rows
+        if _visible(row["file_path"], row["source_type"])
+    ]
+
+
 def _fts_search(query, limit=15, source=None, scope="all"):
     if not os.path.exists(DB_PATH):
         return []
@@ -301,6 +345,11 @@ def _file_name_search(query, limit=15, source=None, scope="all"):
 
 def _search(query, limit=15, source=None, scope="all", force_grep=False, force_fts=False):
     if force_grep or _has_chinese(query):
+        backend = os.environ.get("KB_EXACT_BACKEND", "grep")
+        if backend in ("trigram", "auto"):
+            rows = _trigram_search(query, limit, source, scope)
+            if rows is not None:
+                return rows, "trigram"
         return _grep_search(query, limit, source, scope), "grep"
     if not force_fts:
         rows = _file_name_search(query, limit, source, scope)
