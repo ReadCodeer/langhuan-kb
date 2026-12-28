@@ -2,14 +2,22 @@
 
 All notable changes to this project are documented here.
 
-## [Unreleased]
+## [0.5.10] - 2026-12-28
 
 ### Fixed
 
 - Restore `kb_fetch` for classified-directory and `kb_corpus` documents by
   verifying direct published files against manifest source/indexed hashes.
-- Keep the source/raw hash chain mandatory for `raw_text`, `raw_pdf`, and
-  `raw_word` copies.
+- Keep the source/raw/indexed hash chain mandatory for `raw_text`, `raw_pdf`,
+  and `raw_word` copies.
+
+### Added
+
+- Benchmark remediation with category-separated warm/cold search metrics,
+  actual-backend recording, multi-format fetch coverage, nearest-rank
+  percentiles, JSON schema assertions, and standalone statistics tests.
+- Additional real-machine iCloud read-only acceptance records with explicit
+  counter semantics.
 
 ## [0.5.9] - 2026-12-27
 
