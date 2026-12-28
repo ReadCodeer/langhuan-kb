@@ -9,7 +9,7 @@ ready.**
 
 | Gate | Current state | Evidence |
 |---|---|---|
-| Core sync, search, fetch, migration, recovery | Partial | 85 local tests pass on Python 3.11.17 and 3.12.15; GitHub Actions workflow covers Python 3.11/3.12, benchmark smoke, and JSON schema assertions; post-rewrite remote verification is recorded after the privacy-clean push; no multi-week external soak |
+| Core sync, search, fetch, migration, recovery | Partial | 85 local tests pass on Python 3.11.17 and 3.12.15; GitHub Actions run 52196051110 passed both Python 3.11/3.12 matrix jobs including benchmark smoke and JSON schema assertions; no multi-week external soak |
 | Real external user validation | 0/3 | No non-author trial feedback recorded yet |
 | Retrieval quality | Local baseline collected | 100 local queries: exact Hit@5=0.94/MRR=0.728; hybrid Hit@5=0.99/MRR=0.99; multi-doc special 3/3 with hybrid; local only, not published |
 | Performance | Synthetic baseline measured; 10k not met for all shapes | 2026-12-27 exact benchmark: 1k warm P95 is 0.88 ms for trigram/special and 91.65-92.45 ms for grep fallback; 10k warm P95 is 4.28 ms for trigram and 4.48 ms for special, but 5,622.97-5,637.20 ms for short, multiword, and space-boundary grep fallback |
@@ -35,12 +35,12 @@ Acceptance notes for this remediation round:
   grep-family branch in `query._search()`, which tries `_trigram_search()`
   first under `KB_EXACT_BACKEND=auto`; the differential tests assert
   `trigram` for eligible queries and `grep` for short/whitespace queries.
-- **A16 post-rewrite remote verification**: local Python 3.11/3.12
-  CI-equivalent runs pass. The GitHub Actions run for the privacy-rewritten
-  history is recorded after the force-push; it must pass Python 3.11, Python
-  3.12, benchmark smoke, JSON schema assertions, the full test suite, shell
-  checks, demo, MCP entry-point verification, and non-editable package
-  installation before being marked passed.
+- **A16 is verified by remote GitHub Actions after the privacy rewrite**:
+  run `52196051110` on the rewritten commit `3c5d163` passed both Python 3.11
+  and 3.12 jobs, including benchmark smoke, JSON schema assertions, the full
+  test suite, shell checks, demo, MCP entry-point verification, and
+  non-editable package installation. Local CI-equivalent runs remain recorded
+  in `docs/BENCHMARK.md` and the final report.
 
 ## Performance evidence and validity
 
