@@ -21,7 +21,7 @@ Recorded from the benchmark JSON (`environment` object) for both runs:
 | Zvec state | `not_used` (exact-only benchmark) |
 | Query backend policy | `auto` (`KB_EXACT_BACKEND=auto`) |
 | Random seed | `20261227` |
-| Code commit | `3932768f1bb36da1b7776b58577dc4a43102ffcb` |
+| Code commit | `2ad488f6163e39e76edb29229aac19890f9cbf00` |
 | 1,000-doc tested at | `2026-12-27T04:06:34.538+00:00` |
 | 10,000-doc tested at | `2026-12-27T04:07:20.480+00:00` |
 

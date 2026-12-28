@@ -9,7 +9,7 @@ ready.**
 
 | Gate | Current state | Evidence |
 |---|---|---|
-| Core sync, search, fetch, migration, recovery | Partial | 85 local tests pass on Python 3.11.17 and 3.12.15; GitHub Actions runs 52061925825, 52062199677, and 52062387968 each passed both Python 3.11/3.12 matrix jobs including benchmark smoke and JSON schema assertions; no multi-week external soak |
+| Core sync, search, fetch, migration, recovery | Partial | 85 local tests pass on Python 3.11.17 and 3.12.15; GitHub Actions workflow covers Python 3.11/3.12, benchmark smoke, and JSON schema assertions; post-rewrite remote verification is recorded after the privacy-clean push; no multi-week external soak |
 | Real external user validation | 0/3 | No non-author trial feedback recorded yet |
 | Retrieval quality | Local baseline collected | 100 local queries: exact Hit@5=0.94/MRR=0.728; hybrid Hit@5=0.99/MRR=0.99; multi-doc special 3/3 with hybrid; local only, not published |
 | Performance | Synthetic baseline measured; 10k not met for all shapes | 2026-12-27 exact benchmark: 1k warm P95 is 0.88 ms for trigram/special and 91.65-92.45 ms for grep fallback; 10k warm P95 is 4.28 ms for trigram and 4.48 ms for special, but 5,622.97-5,637.20 ms for short, multiword, and space-boundary grep fallback |
@@ -21,9 +21,9 @@ The local eval set is private and remains outside the public repository. The
 hybrid result is a local baseline, not an external quality claim.
 
 Release-tag note: the annotated `v0.5.9` tag points to commit `63428e4`.
-The commits on `main` after that tag (including `d0ed04e`, `133933c`, and this
-remediation's five commits) are not part of the tagged v0.5.9 release; the tag
-was not moved.
+The commits on `main` after that tag (including `d0ed04e`, `133933c`, and the
+subsequent benchmark/acceptance commits) are not part of the tagged v0.5.9
+release; the tag was not moved.
 
 Acceptance notes for this remediation round:
 
@@ -35,12 +35,12 @@ Acceptance notes for this remediation round:
   grep-family branch in `query._search()`, which tries `_trigram_search()`
   first under `KB_EXACT_BACKEND=auto`; the differential tests assert
   `trigram` for eligible queries and `grep` for short/whitespace queries.
-- **A16 is verified by remote GitHub Actions**: runs `52061925825`
-  (`1a24a26`), `52062199677` (`e862e14`), and `52062387968` (`09f1db6`) all
-  passed both Python 3.11 and 3.12 jobs, including benchmark smoke, JSON schema
-  assertions, the full test suite, shell checks, demo, MCP entry-point
-  verification, and non-editable package installation. Local CI-equivalent
-  runs remain recorded in `docs/BENCHMARK.md` and the final report.
+- **A16 post-rewrite remote verification**: local Python 3.11/3.12
+  CI-equivalent runs pass. The GitHub Actions run for the privacy-rewritten
+  history is recorded after the force-push; it must pass Python 3.11, Python
+  3.12, benchmark smoke, JSON schema assertions, the full test suite, shell
+  checks, demo, MCP entry-point verification, and non-editable package
+  installation before being marked passed.
 
 ## Performance evidence and validity
 
@@ -50,7 +50,7 @@ artifacts from the 2026-12-27 run are `bench_1000_100_20261227.json` and
 
 Environment for those numbers: macOS 27.3.1 arm64, 24 GiB RAM, Python 3.11.17,
 FTS5 with trigram available, `KB_EXACT_BACKEND=auto`, code commit
-`3932768f1bb36da1b7776b58577dc4a43102ffcb`, seed `20261227`. CPU model was
+`2ad488f6163e39e76edb29229aac19890f9cbf00`, seed `20261227`. CPU model was
 `unavailable`; this was one synthetic local machine, not an iCloud or external
 user result.
 
