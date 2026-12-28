@@ -55,7 +55,7 @@ def literal_glob(path):
     """Encode literals for the installed zg glob engine, including root-only names."""
     if any(ch in path for ch in ("\\", "\r", "\n")):
         raise tx.TransactionError("UNREPRESENTABLE_ZVEC_EXCLUSION")
-    escape = {"*": "[*]", "?": "[?]", "[": "[[]", "{": "[{]", "}": "[}]"}
+    escape = {"*": "[*]", "?": "[?]", "[": "[[]", "{": "[{]", "}": "[}]", ",": "[,]"}
     pattern = "".join(escape.get(ch, f"[{ch}]" if ch.isspace() else ch) for ch in path)
     return pattern
 
@@ -112,6 +112,36 @@ def get_policy(root):
     }
     policy["policy_version"] = tx.digest(json.dumps(policy, sort_keys=True).encode())
     return policy
+
+
+def combine_exclusions(patterns, *, max_chars=1000, max_items=48):
+    """Collapse many negative rg globs into a few brace globs.
+
+    zg accepts at most 128 glob entries and 1024 characters per entry.  Keep the
+    logical exclusion list stable for policy_version hashing, but chunk it into
+    bounded brace alternations when invoking zg.
+    """
+    if not patterns:
+        return []
+    if len(patterns) == 1:
+        return list(patterns)
+    groups = []
+    current = []
+    for pattern in sorted(patterns):
+        if not pattern.startswith("!"):
+            raise tx.TransactionError("INVALID_ZVEC_EXCLUSION")
+        body = pattern[1:]
+        candidate = "!{" + ",".join([*current, body]) + "}"
+        if current and (len(current) >= max_items or len(candidate) > max_chars):
+            groups.append("!{" + ",".join(current) + "}")
+            current = [body]
+        else:
+            current.append(body)
+    if current:
+        groups.append("!{" + ",".join(current) + "}")
+    if any(len(group) > 1024 for group in groups):
+        raise tx.TransactionError("ZVEC_EXCLUSION_TOO_LONG")
+    return groups
 
 
 def _run(root, scope, globs):
@@ -203,10 +233,12 @@ def main():
                 "policy_version": policy["policy_version"],
                 "updated_at": time.time(),
             })
-            main_rc = _run(root, "main", (*MAIN_GLOBS, *policy["main_extra_globs"], *policy["main_exclusions"]))
+            main_exclusions = combine_exclusions(policy["main_exclusions"])
+            main_rc = _run(root, "main", (*MAIN_GLOBS, *policy["main_extra_globs"], *main_exclusions))
             kb_rc = 0
             if (corpus / ".zvec-grep").is_dir():
-                kb_rc = _run(corpus, "corpus", (*CORPUS_GLOBS, *policy["corpus_exclusions"]))
+                corpus_exclusions = combine_exclusions(policy["corpus_exclusions"])
+                kb_rc = _run(corpus, "corpus", (*CORPUS_GLOBS, *corpus_exclusions))
             else:
                 print("kb_corpus: 未发现 .zvec-grep，跳过（未初始化）")
             print(f"main_rc={main_rc} kb_rc={kb_rc}")
