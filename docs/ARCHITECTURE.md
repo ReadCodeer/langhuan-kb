@@ -37,6 +37,9 @@ MCP clients (Claude Desktop, Codex, Cursor, Hermes, other harnesses)
 1. `kb_search` calls `query.py` for FTS exact results.
 2. For `semantic`/`hybrid`, it calls `zg query` against the main and/or corpus
    index, then fuses ranked results with RRF and a small authority prior.
+   Structured projections under `structured_text/` are returned as the
+   fetchable `path` while their original asset remains available as
+   `source_path`; exact and semantic paths share the same key for fusion.
 3. `kb_fetch` first verifies the path against the current manifest and
    visibility policy, then verifies source/raw content hashes and the optional
    locator (line range, PDF page, DOCX paragraph/table/row, chunk, query).
@@ -49,7 +52,9 @@ MCP clients (Claude Desktop, Codex, Cursor, Hermes, other harnesses)
   `kb_source_manifest`, and `kb_meta` tables.
 - `.sync_state.json`: generation, per-source status, tombstones, parse status.
 - `raw_text/`, `raw_pdf/`, `raw_word/`, `structured_text/`, `kb_corpus/`:
-  published text and source copies.
+  published text and source copies. Structured Markdown projections are
+  included in the FTS/source manifest alongside zvec, so a semantic hit can be
+  verified and fetched without bypassing hash and visibility checks.
 - `.kb_transaction_history/`: writer journal/recovery history.
 - Optional zvec: `.zvec-grep/` and `kb_corpus/.zvec-grep/` with manifests and
   coverage metadata.

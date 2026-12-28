@@ -48,6 +48,7 @@ source_names = {
     "text": "📄 文本",
     "pdf": "📕 PDF",
     "word": "📝 Word",
+    "structured": "🧩 结构化投影",
 }
 
 
@@ -77,7 +78,7 @@ def _frontmatter(path):
                 continue
             key, value = line.split(":", 1)
             key = key.strip()
-            if key in ("title", "domain", "asof", "stability"):
+            if key in ("title", "domain", "asof", "stability", "source_path"):
                 value = value.strip()
                 if value.startswith(('"', "'")):
                     value = value.strip('"').strip("'")
@@ -100,9 +101,14 @@ def _scope_sql(scope):
 def _source_result(path, source_type, line=0, snippet="", mode="grep",
                    match_count=0, matched_terms=0, total_terms=0):
     meta = _frontmatter(path)
+    filename = os.path.basename(path)
+    extra = {}
+    if source_type == "structured" and meta.get("source_path"):
+        filename = os.path.basename(meta["source_path"])
+        extra["source_path"] = meta["source_path"]
     return {
         "path": path,
-        "filename": os.path.basename(path),
+        "filename": filename,
         "source_type": source_type,
         "line": line or None,
         "snippet": (snippet or "")[:500],
@@ -113,6 +119,7 @@ def _source_result(path, source_type, line=0, snippet="", mode="grep",
         "match_count": match_count,
         "matched_terms": matched_terms,
         "total_terms": total_terms,
+        **extra,
     }
 
 
@@ -131,6 +138,9 @@ def _main_dirs():
         ("pdf", os.path.join(KB_DIR, "raw_pdf")),
         ("word", os.path.join(KB_DIR, "raw_word")),
     ]
+    structured = os.path.join(KB_DIR, "structured_text")
+    if os.path.isdir(structured):
+        dirs.append(("structured", structured))
     if kb_policy is None:
         raise RuntimeError("CLASSIFICATION_POLICY_UNAVAILABLE")
     try:
@@ -252,7 +262,8 @@ def _grep_search(query, limit=15, source=None, scope="all"):
             continue
 
     def sort_key(r):
-        structured = 0 if r["source_type"].startswith("classified:") else (
+        structured = 0 if (r["source_type"].startswith("classified:")
+                           or r["source_type"] == "structured") else (
             1 if r["source_type"].startswith("corpus") else 2
         )
         return (structured, -(r.get("match_count") or 0), r["filename"])

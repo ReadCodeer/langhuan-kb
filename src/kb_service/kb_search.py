@@ -41,18 +41,21 @@ def _visible(path, scope="main"):
         relative_path = _normalize_path(path, scope)
         scope = "corpus" if relative_path.startswith("kb_corpus/") else "main"
     return kb_visibility.visible(path, scope)
-_PROJECTION_PATH = os.path.join(KB, "structured_projection_manifest.json")
 _PROJECTION_MAP = None
+_PROJECTION_MAP_PATH = None
 
 
 def _projection_map():
-    global _PROJECTION_MAP
-    if _PROJECTION_MAP is None:
+    global _PROJECTION_MAP, _PROJECTION_MAP_PATH
+    path = os.path.join(KB, "structured_projection_manifest.json")
+    if _PROJECTION_MAP is None or _PROJECTION_MAP_PATH != path:
         try:
-            data = json.load(open(_PROJECTION_PATH, encoding="utf-8"))
+            with open(path, encoding="utf-8") as stream:
+                data = json.load(stream)
             _PROJECTION_MAP = {x["projection"]: x["source_path"] for x in data if x.get("projection") and x.get("source_path")}
         except Exception:
             _PROJECTION_MAP = {}
+        _PROJECTION_MAP_PATH = path
     return _PROJECTION_MAP
 QUERY = os.path.join(os.path.dirname(os.path.abspath(__file__)), "query.py")
 ZG = os.environ.get("KB_ZG_BINARY", "/opt/homebrew/bin/zg")
@@ -172,18 +175,22 @@ def _semantic(query, scope, limit):
         for rank, rel in _parse_zg(p.stdout):
             projection = rel if rel.startswith("structured_text/") else None
             mapped = _projection_map().get(rel)
-            effective_rel = mapped or rel
+            source_rel = mapped or rel
+            effective_rel = rel if projection else source_rel
             full = os.path.join(root, effective_rel)
+            source_full = os.path.join(root, source_rel)
             if not _visible(os.path.join(root, rel), root_scope):
                 continue
-            if not _visible(full, "corpus" if root_scope == "corpus" else "main"):
+            if not _visible(source_full, "corpus" if root_scope == "corpus" else "main"):
                 continue
             out.append({
                 "key": _normalize_path(full, "corpus" if root_scope == "corpus" else "main"),
                 "path": full,
                 "projection": projection,
-                "filename": os.path.basename(effective_rel),
-                "source_type": "corpus" if root_scope == "corpus" else "semantic",
+                "source_path": mapped if projection else None,
+                "filename": os.path.basename(source_rel),
+                "source_type": ("corpus" if root_scope == "corpus"
+                                else "structured" if projection else "semantic"),
                 "snippet": "",
                 "line": None,
                 "asof": None,
@@ -215,7 +222,7 @@ def _frontmatter(path):
                 continue
             key, value = line.split(":", 1)
             key = key.strip()
-            if key not in ("title", "domain", "asof", "stability"):
+            if key not in ("title", "domain", "asof", "stability", "source_path"):
                 continue
             value = value.strip()
             if value.startswith(('"', "'")):
@@ -232,6 +239,8 @@ def _infer_source_type(rel):
     if rel.startswith("kb_corpus/"):
         return "corpus:personal" if "/personal/" in rel else "corpus"
     parts = rel.split("/")
+    if parts and parts[0] == "structured_text":
+        return "structured"
     if parts[0] in ("raw_text", "raw_pdf", "raw_word"):
         return {"raw_text": "text", "raw_pdf": "pdf", "raw_word": "word"}[parts[0]]
     if len(parts) > 1:
@@ -254,8 +263,16 @@ def _enrich(row):
     if not os.path.exists(full):
         full = os.path.join(KB, rel)
     row["path"] = full
-    row["filename"] = os.path.basename(full) or row.get("filename")
     meta = _frontmatter(full)
+    if rel.startswith("structured_text/"):
+        source = row.get("source_path") or _projection_map().get(rel) or meta.get("source_path")
+        if source:
+            row["projection"] = rel
+            row["source_path"] = source
+            row["filename"] = os.path.basename(source)
+        row["source_type"] = "structured"
+    if not row.get("filename"):
+        row["filename"] = os.path.basename(full)
     for key in ("asof", "stability", "domain"):
         if not row.get(key):
             row[key] = meta.get(key)
@@ -346,7 +363,7 @@ def _authority(row, query, identifier=False):
         reasons.append("stability_unknown")
 
     source_type = row.get("source_type") or ""
-    if source_type.startswith("classified:"):
+    if source_type.startswith("classified:") or source_type == "structured":
         score += 0.003
         reasons.append("structured")
     elif source_type.startswith("corpus"):

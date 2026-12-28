@@ -16,6 +16,7 @@ DENY_FILE = KB / ".kb_denylist.json"
 STATE_FILE = KB / tx.STATE
 DB_FILE = KB / tx.DATABASE
 VALID_TOMBSTONE = {"active", "pending_delete", "confirmed_delete", "restored"}
+PROJECTION_MANIFEST = "structured_projection_manifest.json"
 
 
 def _relative(path):
@@ -40,6 +41,51 @@ def _deny_paths():
     if not isinstance(paths, list) or not paths:
         raise tx.TransactionError("INVALID_DENYLIST")
     return {tx.relative(item) for item in paths}
+
+
+def projection_map():
+    """Return projection -> source-path mappings from the structured manifest.
+
+    The manifest lives in the data root and is optional for installations that
+    do not use structured projections. Invalid manifests fail closed so a
+    derived projection cannot bypass a source-path denylist or tombstone.
+    """
+    path = KB / PROJECTION_MANIFEST
+    if not os.path.lexists(path):
+        return {}
+    try:
+        with tx.secure_open(KB, PROJECTION_MANIFEST) as stream:
+            records = json.load(stream)
+    except (OSError, ValueError) as exc:
+        raise tx.TransactionError("INVALID_PROJECTION_MANIFEST") from exc
+    if not isinstance(records, list):
+        raise tx.TransactionError("INVALID_PROJECTION_MANIFEST")
+    mapping = {}
+    for record in records:
+        if not isinstance(record, dict):
+            raise tx.TransactionError("INVALID_PROJECTION_MANIFEST")
+        projection = record.get("projection")
+        source = record.get("source_path")
+        if not isinstance(projection, str) or not isinstance(source, str):
+            raise tx.TransactionError("INVALID_PROJECTION_MANIFEST")
+        try:
+            projection_rel = _relative(projection)
+            source_rel = _relative(source)
+        except (ValueError, TypeError, tx.TransactionError) as exc:
+            raise tx.TransactionError("INVALID_PROJECTION_MANIFEST") from exc
+        if not projection_rel.startswith("structured_text/") or not source_rel:
+            raise tx.TransactionError("INVALID_PROJECTION_MANIFEST")
+        mapping.setdefault(projection_rel, set()).add(source_rel)
+    return mapping
+
+
+def _projection_exclusions(paths):
+    """Return projections whose source path is excluded."""
+    excluded = set()
+    for projection, sources in projection_map().items():
+        if any(matches_exclusion(source, paths) for source in sources):
+            excluded.add(projection)
+    return excluded
 
 
 def available():
@@ -110,29 +156,35 @@ def exclusions(state):
         if item["status"] == "confirmed_delete":
             paths.add(key)
             paths.add(_relative(item["raw_target"]))
+    paths.update(_projection_exclusions(paths))
     return paths
 
 
 def is_denied(path):
     try:
-        return matches_exclusion(_relative(path), _deny_paths())
+        rel = _relative(path)
+        paths = _deny_paths()
+        return matches_exclusion(rel, paths) or matches_exclusion(rel, _projection_exclusions(paths))
     except (OSError, ValueError, TypeError, KeyError, sqlite3.Error, RuntimeError):
         return True
 
 
 def snapshot():
     """Return a read-only visibility snapshot for repeated path checks in one process."""
-    return {"paths": _deny_paths(), "state": read_state()}
+    state = read_state()
+    return {"paths": exclusions(state), "state": state, "projections_resolved": True}
 
 
 def status(path, scope="main", snapshot=None):
     try:
         if snapshot is None:
-            paths = _deny_paths()
             state = read_state()
+            paths = exclusions(state)
         else:
-            paths = snapshot["paths"]
+            paths = set(snapshot["paths"])
             state = snapshot["state"]
+            if not snapshot.get("projections_resolved"):
+                paths.update(_projection_exclusions(paths))
     except (OSError, ValueError, TypeError, KeyError, sqlite3.Error, RuntimeError):
         return "visibility_unavailable"
     try:

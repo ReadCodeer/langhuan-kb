@@ -27,6 +27,7 @@ except ImportError:
 KB = visibility.KB
 KNOWN_CLASSIFICATION = kb_policy.DEFAULT_CLASSIFICATION
 RAW_DIRS = {"raw_text": "text", "raw_pdf": "pdf", "raw_word": "word"}
+EXTRA_DIRS = {"structured_text": "structured"}
 LIMIT = 500_000
 
 SCHEMA = """
@@ -68,10 +69,11 @@ def _files(root, overlay):
         if directory.is_symlink():
             continue
         name = directory.name
-        if directory.is_dir() and (name in RAW_DIRS or name in classified):
-            kind = RAW_DIRS.get(name, f"classified:{name}")
+        if directory.is_dir() and (name in RAW_DIRS or name in EXTRA_DIRS or name in classified):
+            kind = RAW_DIRS.get(name, EXTRA_DIRS.get(name, f"classified:{name}"))
             for path in directory.iterdir():
-                if path.suffix in (".txt", ".md") and not path.is_symlink():
+                suffixes = (".md",) if name in EXTRA_DIRS else (".txt", ".md")
+                if path.suffix in suffixes and not path.is_symlink():
                     if name in ("raw_pdf", "raw_word") and not _has_pdf_word_text(path):
                         continue
                     files[path.relative_to(root).as_posix()] = kind
@@ -86,7 +88,8 @@ def _files(root, overlay):
                         rel = path.relative_to(root)
                         files[rel.as_posix()] = "corpus:personal" if "personal" in rel.parts[1:-1] else "corpus"
     for rel in overlay:
-        files[rel] = RAW_DIRS[Path(rel).parts[0]]
+        top = Path(rel).parts[0]
+        files[rel] = RAW_DIRS[top] if top in RAW_DIRS else EXTRA_DIRS[top]
     return files
 
 
