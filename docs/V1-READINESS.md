@@ -1,15 +1,14 @@
 # v1.0 readiness
 
 This document records observation-period gates for `langhuan-kb`. It is not a
-promise of a release date. **v0.5.10 remains the current stability-observation
-baseline; this work adds verification infrastructure and does not declare V1
-ready.**
+promise of a release date. **v0.5.11 remains the current stability-observation
+baseline; this release adds retrieval fixes and does not declare V1 ready.**
 
-## Current status (v0.5.10)
+## Current status (v0.5.11)
 
 | Gate | Current state | Evidence |
 |---|---|---|
-| Core sync, search, fetch, migration, recovery | Partial | 89 local tests pass on Python 3.11.17 and 3.12.15; GitHub Actions runs 52196051110 and 52212244142 passed both Python 3.11/3.12 matrix jobs including benchmark smoke and JSON schema assertions; no multi-week external soak |
+| Core sync, search, fetch, migration, recovery | Partial | 94 local tests pass on Python 3.11.17; GitHub Actions runs 52196051110, 52212244142, and 52260708595 passed both Python 3.11/3.12 matrix jobs including benchmark smoke and JSON schema assertions; no multi-week external soak |
 | Real external user validation | 0/3 | No non-author trial feedback recorded yet |
 | Retrieval quality | Local baseline collected | 100 local queries: exact Hit@5=0.94/MRR=0.728; hybrid Hit@5=0.99/MRR=0.99; multi-doc special 3/3 with hybrid; local only, not published |
 | Performance | Synthetic baseline measured; 10k not met for all shapes | 2026-12-27 exact benchmark: 1k warm P95 is 0.88 ms for trigram/special and 91.65-92.45 ms for grep fallback; 10k warm P95 is 4.28 ms for trigram and 4.48 ms for special, but 5,622.97-5,637.20 ms for short, multiword, and space-boundary grep fallback |
@@ -20,8 +19,8 @@ ready.**
 The local eval set is private and remains outside the public repository. The
 hybrid result is a local baseline, not an external quality claim.
 
-Release-tag note: the annotated `v0.5.10` tag is the current release.
-The earlier annotated `v0.5.9` tag remains at commit `63428e4` and was not
+Release-tag note: the annotated `v0.5.11` tag is the current release.
+The earlier annotated `v0.5.10` tag remains at commit `520a6ff` and was not
 moved.
 
 Acceptance notes for this remediation round:

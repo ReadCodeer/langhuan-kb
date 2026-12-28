@@ -2,6 +2,22 @@
 
 All notable changes to this project are documented here.
 
+## [0.5.11] - 2026-12-28
+
+### Fixed
+
+- Chunk zvec exclusion globs into bounded brace alternations so large
+  denylist/tombstone sets stay within `zg`'s 128-entry and 1024-character
+  limits, preventing semantic indexing from remaining stuck in `rebuilding`.
+- Escape commas in literal exclusion paths for the installed `zg` glob engine.
+
+### Added
+
+- Make structured Markdown projections under `structured_text/` searchable and
+  fetchable: publish them in the FTS/source manifest, return the projection
+  path in search results with `source_path` preserved, and map visibility
+  policy back to original assets.
+
 ## [0.5.10] - 2026-12-28
 
 ### Fixed
