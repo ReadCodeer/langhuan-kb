@@ -30,7 +30,7 @@ prints `INSTALL-SERVICE-SMOKE OK`.
 ## Clean clone smoke
 
 ```bash
-git clone https://github.com/ReadCodeer/langhuan-kb.git /tmp/langhuan-kb-clean
+git clone https://github.com/xukeeper/langhuan-kb.git /tmp/langhuan-kb-clean
 cd /tmp/langhuan-kb-clean
 uv venv --python 3.11 .venv
 uv pip install --python .venv/bin/python -r requirements.lock
@@ -58,7 +58,7 @@ service with `scripts/uninstall-service.sh` when finished.
 
 ## Public remote
 
-- [ ] `gh repo view ReadCodeer/langhuan-kb --json visibility` is `PUBLIC`
+- [ ] `gh repo view xukeeper/langhuan-kb --json visibility` is `PUBLIC`
 - [ ] CI for the release commit is successful
 - [ ] tag and GitHub Release point to the intended commit
 - [ ] repository topics and description are set
