@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented here.
 
+## [Unreleased]
+
+### Fixed
+
+- Restore `kb_fetch` for classified-directory and `kb_corpus` documents by
+  verifying direct published files against manifest source/indexed hashes.
+- Keep the source/raw hash chain mandatory for `raw_text`, `raw_pdf`, and
+  `raw_word` copies.
+
 ## [0.5.9] - 2026-12-27
 
 ### Fixed

@@ -224,34 +224,42 @@ def main():
 
     # Verify normal text against the same generation/hash chain as PDF/DOCX.
     state = kb_visibility.read_state()
-    record = next((item for item in state.get("parse_status", {}).values()
-                   if item.get("raw_path") == rel and item.get("parse_status") == "success"), None)
-    if not record:
-        raise SystemExit("SOURCE_VERSION_UNVERIFIED")
-    source_path = record.get("source_path")
-    required_hashes = ("source_sha256", "raw_sha256", "indexed_sha256")
-    if (not isinstance(source_path, str) or not source_path
-            or record.get("source_id") != tx.digest(source_path.encode())
-            or not all(isinstance(record.get(field), str)
-                       and re.fullmatch(r"[0-9a-f]{64}", record[field])
-                       for field in required_hashes)):
-        raise SystemExit("SOURCE_VERSION_UNVERIFIED")
-    if record.get("generation_id") != state["fts_generation"]:
-        raise SystemExit("STALE_CONTENT")
-    try:
-        with tx.secure_open(ICLOUD, source_path) as stream:
-            source_data = stream.read()
-    except (OSError, tx.TransactionError):
-        raise SystemExit("SOURCE_MAPPING_UNAVAILABLE")
-    if tx.digest(source_data) != record["source_sha256"] or tx.digest(data) != record["raw_sha256"]:
-        raise SystemExit("STALE_CONTENT")
+    parts = Path(rel).parts
+    is_raw_copy = bool(parts) and parts[0] in {"raw_text", "raw_pdf", "raw_word"}
+    if is_raw_copy:
+        record = next((item for item in state.get("parse_status", {}).values()
+                       if item.get("raw_path") == rel and item.get("parse_status") == "success"), None)
+        if not record:
+            raise SystemExit("SOURCE_VERSION_UNVERIFIED")
+        source_path = record.get("source_path")
+        required_hashes = ("source_sha256", "raw_sha256", "indexed_sha256")
+        if (not isinstance(source_path, str) or not source_path
+                or record.get("source_id") != tx.digest(source_path.encode())
+                or not all(isinstance(record.get(field), str)
+                           and re.fullmatch(r"[0-9a-f]{64}", record[field])
+                           for field in required_hashes)):
+            raise SystemExit("SOURCE_VERSION_UNVERIFIED")
+        if record.get("generation_id") != state["fts_generation"]:
+            raise SystemExit("STALE_CONTENT")
+        try:
+            with tx.secure_open(ICLOUD, source_path) as stream:
+                source_data = stream.read()
+        except (OSError, tx.TransactionError):
+            raise SystemExit("SOURCE_MAPPING_UNAVAILABLE")
+        if tx.digest(source_data) != record["source_sha256"] or tx.digest(data) != record["raw_sha256"]:
+            raise SystemExit("STALE_CONTENT")
     with contextlib.closing(tx.connect(KB / tx.DATABASE)) as db:
         indexed = db.execute("""SELECT source_sha256, indexed_sha256, content FROM kb_source_manifest
             JOIN documents ON document_path=file_path
             JOIN documents_fts ON documents.id=documents_fts.rowid
             WHERE document_path=? AND active=1""", (str(p),)).fetchone()
-    if (not indexed or indexed[:2] != (record["raw_sha256"], record["indexed_sha256"])
-            or tx.digest(indexed[2].encode()) != record["indexed_sha256"]):
+    if is_raw_copy:
+        if (not indexed or indexed[:2] != (record["raw_sha256"], record["indexed_sha256"])
+                or tx.digest(indexed[2].encode()) != record["indexed_sha256"]):
+            raise SystemExit("STALE_CONTENT")
+    elif (not indexed or not isinstance(indexed[2], str)
+          or tx.digest(data) != indexed[0]
+          or tx.digest(indexed[2].encode()) != indexed[1]):
         raise SystemExit("STALE_CONTENT")
 
     lines = data.decode("utf-8", errors="replace").splitlines()

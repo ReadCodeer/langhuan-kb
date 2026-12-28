@@ -10,6 +10,7 @@ from pathlib import Path
 SERVICE = Path(__file__).resolve().parents[1] / "src" / "kb_service"
 FETCH = SERVICE / "kb_fetch.py"
 SYNC = SERVICE / "sync.py"
+BUILD = SERVICE / "build_fts_index.py"
 
 
 class FetchManifestPathTest(unittest.TestCase):
@@ -33,17 +34,31 @@ class FetchManifestPathTest(unittest.TestCase):
         with sqlite3.connect(self.db_path) as db:
             db.execute("UPDATE kb_source_manifest SET document_path=?", (path,))
 
-    def run_fetch(self):
+    def run_fetch(self, path="raw_text/a.txt.txt", scope="main"):
         env = os.environ.copy()
         env["KB_ROOT"] = str(self.root)
         env["HERMES_KB_ROOT"] = str(self.root)
         env["KB_SOURCE"] = str(self.source)
         env["HERMES_KB_SOURCE"] = str(self.source)
+        command = [sys.executable, str(FETCH), "--path", path,
+                   "--line-start", "1", "--line-end", "1", "--json"]
+        if scope != "main":
+            command.extend(["--scope", scope])
         return subprocess.run(
-            [sys.executable, str(FETCH), "--path", "raw_text/a.txt.txt",
-             "--line-start", "1", "--line-end", "1", "--json"],
-            env=env, capture_output=True, text=True, timeout=30,
+            command, env=env, capture_output=True, text=True, timeout=30,
         )
+
+    def add_direct_documents(self):
+        classified = self.root / "业务模式"
+        corpus = self.root / "kb_corpus"
+        classified.mkdir(exist_ok=True)
+        corpus.mkdir(exist_ok=True)
+        (classified / "b.md").write_text("# Classified\n\nclassified body\n", encoding="utf-8")
+        (corpus / "c.md").write_text("# Corpus\n\ncorpus body\n", encoding="utf-8")
+        env = {**os.environ, "KB_ROOT": str(self.root), "KB_SOURCE": str(self.source)}
+        p = subprocess.run([sys.executable, str(BUILD)], env=env,
+                           capture_output=True, text=True, timeout=60)
+        self.assertEqual(p.returncode, 0, p.stderr or p.stdout)
 
     def test_manifest_path_under_current_root_succeeds(self):
         p = self.run_fetch()
@@ -69,6 +84,42 @@ class FetchManifestPathTest(unittest.TestCase):
         p = self.run_fetch()
         self.assertNotEqual(p.returncode, 0)
         self.assertIn("STALE_CONTENT", p.stderr + p.stdout)
+
+    def test_classified_markdown_fetch_succeeds_with_manifest_hashes(self):
+        self.add_direct_documents()
+        p = self.run_fetch("业务模式/b.md")
+        self.assertEqual(p.returncode, 0, p.stderr or p.stdout)
+        data = json.loads(p.stdout)
+        self.assertTrue(data["locator_verified"])
+        self.assertTrue(data["path_verified"])
+        self.assertTrue(data["content_verified"])
+        self.assertTrue(data["source_verified"])
+        self.assertIn("Classified", data["snippet"])
+
+    def test_corpus_markdown_fetch_succeeds_with_corpus_scope(self):
+        self.add_direct_documents()
+        p = self.run_fetch("kb_corpus/c.md", "corpus")
+        self.assertEqual(p.returncode, 0, p.stderr or p.stdout)
+        data = json.loads(p.stdout)
+        self.assertTrue(data["locator_verified"])
+        self.assertTrue(data["content_verified"])
+        self.assertEqual(data["path"], "kb_corpus/c.md")
+
+    def test_tampered_classified_markdown_is_rejected(self):
+        self.add_direct_documents()
+        (self.root / "业务模式" / "b.md").write_text("tampered\n", encoding="utf-8")
+        p = self.run_fetch("业务模式/b.md")
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("STALE_CONTENT", p.stderr + p.stdout)
+
+    def test_raw_text_without_parse_status_still_requires_source_mapping(self):
+        state_path = self.root / ".sync_state.json"
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+        state["parse_status"] = {}
+        state_path.write_text(json.dumps(state), encoding="utf-8")
+        p = self.run_fetch()
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("SOURCE_VERSION_UNVERIFIED", p.stderr + p.stdout)
 
 
 if __name__ == "__main__":
